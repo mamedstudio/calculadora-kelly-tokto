@@ -1,12 +1,10 @@
 import { GoogleGenAI } from "@google/genai";
 
-const ai = new GoogleGenAI({});
-
 const cache = new Map();
 const CACHE_TTL_MS = 1000 * 60 * 60 * 6;
 
 function extrairJson(texto) {
-  if (!texto) return null;
+  if (!texto || typeof texto !== "string") return null;
   const limpo = texto.replace(/```json|```/gi, "").trim();
   const match = limpo.match(/\{[\s\S]*\}/);
   if (!match) return null;
@@ -19,15 +17,23 @@ function extrairJson(texto) {
 
 export default async function handler(req, res) {
   if (req.method !== "POST") {
-    return res.status(405).json({ error: "Método não permitido. Use POST." });
+    return res.status(405).json({ ok: false, error: "Método não permitido. Use POST." });
+  }
+
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) {
+    return res.status(500).json({
+      ok: false,
+      error: "Variável GEMINI_API_KEY não encontrada no ambiente da Vercel.",
+    });
   }
 
   try {
-    const { produto } = req.body || {};
-    const termo = String(produto || "").trim();
+    const body = typeof req.body === "string" ? JSON.parse(req.body) : (req.body || {});
+    const termo = String(body.produto || "").trim();
 
     if (!termo || termo.length < 3) {
-      return res.status(400).json({ error: "Informe o nome ou modelo do produto." });
+      return res.status(400).json({ ok: false, error: "Informe o nome ou modelo do produto." });
     }
 
     const chaveCache = termo.toLowerCase();
@@ -35,6 +41,8 @@ export default async function handler(req, res) {
     if (itemCache && Date.now() - itemCache.timestamp < CACHE_TTL_MS) {
       return res.status(200).json({ ...itemCache.data, cached: true });
     }
+
+    const ai = new GoogleGenAI({ apiKey });
 
     const prompt = `
 Pesquise o preço atual em reais (BRL) no Brasil para o produto: "${termo}" em marketplaces (como Mercado Livre, Shopee, Amazon ou similares).
@@ -58,20 +66,23 @@ Se não encontrar um preço confiável em BRL, use "preco_marketplace": null.
       },
     });
 
-    const dados = extrairJson(response.text);
+    const textoResposta =
+      typeof response?.text === "string"
+        ? response.text
+        : response?.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("") || "";
 
-    const chunks =
-      response.candidates?.[0]?.groundingMetadata?.groundingChunks || [];
+    const dados = extrairJson(textoResposta);
+
+    const chunks = response?.candidates?.[0]?.groundingMetadata?.groundingChunks || [];
     const fontes = chunks
-      .map((c) => c.web && { titulo: c.web.title, url: c.web.uri })
+      .map((c) => c?.web && { titulo: c.web.title, url: c.web.uri })
       .filter(Boolean)
       .slice(0, 3);
 
-    if (!dados || typeof dados.preco_marketplace !== "number") {
+    if (!dados || typeof dados.preco_marketplace !== "number" || Number.isNaN(dados.preco_marketplace)) {
       return res.status(200).json({
         ok: false,
         termo,
-        raw: response.text || "",
         fontes,
         mensagem: "Não foi possível extrair um preço numérico confiável.",
       });
@@ -91,10 +102,9 @@ Se não encontrar um preço confiável em BRL, use "preco_marketplace": null.
     cache.set(chaveCache, { timestamp: Date.now(), data: payload });
     return res.status(200).json(payload);
   } catch (err) {
-    console.error("Erro em /api/buscar-preco:", err);
     return res.status(500).json({
       ok: false,
-      error: "Falha ao consultar preço na internet.",
+      error: err?.message || "Falha ao consultar preço na internet.",
     });
   }
 }
