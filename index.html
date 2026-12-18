@@ -321,7 +321,6 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 12px;
-      margin-bottom: 14px;
     }
 
     @media (max-width: 600px) {
@@ -376,15 +375,6 @@
       font-size: 12px;
       color: var(--muted);
       margin-top: 4px;
-    }
-
-    .summary-banner {
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-      font-size: 14px;
-      color: #1f2937;
     }
 
     .thermo-header {
@@ -612,10 +602,6 @@
             <div class="metric-value" id="outMetaSegunda">R$ 0,00</div>
             <div class="metric-sub" id="outSubMetaSegunda">p/ empatar c/ 65,0% de conversão</div>
           </div>
-        </div>
-
-        <div class="summary-banner" id="outResumoBanner">
-          Seu preço normal na loja já vence o marketplace mesmo com os <strong>15,0% do Tokto</strong> incluídos — esforço zero na 1ª venda!
         </div>
       </div>
     </div>
@@ -847,7 +833,6 @@
 
       if (modoAtual === "similar") {
         const alvoMkt = Math.max(0, pMkt - vantagem);
-        // Se o preço normal da loja já com taxa do Tokto for menor ou igual ao alvo do marketplace, não precisa cortar
         const p1ComTaxa = p1 * (1 + taxaFrac);
         if (p1 > 0 && p1ComTaxa <= alvoMkt) {
           precoFinalTokto = p1ComTaxa;
@@ -860,7 +845,6 @@
         }
         descEfetivoPct = p1 > 0 ? (esforcoE1 / p1) * 100 : 0;
       } else {
-        // Modo sem similar: desconto-isca definido sobre o preço normal da loja
         precoLiquidoLoja = p1 * (1 - descPct / 100);
         esforcoE1 = Math.max(0, p1 - precoLiquidoLoja);
         precoFinalTokto = precoLiquidoLoja * (1 + taxaFrac);
@@ -878,7 +862,6 @@
       const retornoTotalLote = clientesSegundaVenda * lucroL2;
       const lucroLiquidoLote = retornoTotalLote - esforcoTotalLote;
 
-      // Atualiza cards principais
       document.getElementById("outPrecoFinal").textContent = fmtBRL(precoFinalTokto);
       document.getElementById("outSubPrecoFinal").textContent =
         modoAtual === "similar"
@@ -897,7 +880,6 @@
       document.getElementById("outSubMetaSegunda").textContent =
         `p/ empatar c/ ${convPct.toFixed(1)}% de conversão`;
 
-      // Barra e botão rápido
       document.getElementById("resumoRapidoTexto").innerHTML =
         `Venda no Tokto: <strong>${fmtBRL(precoFinalTokto)}</strong> · Você recebe líquido: <strong>${fmtBRL(precoLiquidoLoja)}</strong>`;
 
@@ -914,18 +896,6 @@
         boxVeredito.innerHTML = ultimoVereditoTexto;
       }
 
-      // Banner resumo
-      const banner = document.getElementById("outResumoBanner");
-      if (esforcoE1 <= 0.005) {
-        banner.innerHTML =
-          `Seu preço normal na loja já bate a referência mesmo com os <strong>${takePct.toFixed(1)}% do Tokto</strong> incluídos — esforço zero na 1ª venda!`;
-      } else {
-        banner.innerHTML =
-          `Para vender a <strong>${fmtBRL(precoFinalTokto)}</strong> no Tokto e receber <strong>${fmtBRL(precoLiquidoLoja)}</strong> líquidos, ` +
-          `o esforço na isca é de <strong>${fmtBRL(esforcoE1)}</strong> — a 2ª venda precisa gerar ao menos <strong>${fmtBRL(metaMinimaL2)}</strong> de lucro.`;
-      }
-
-      // Seção 3: Kelly
       document.getElementById("outRetornoEsperado").textContent = fmtBRL(retornoEsperado2a);
       document.getElementById("outSubRetornoEsperado").textContent =
         `${convPct.toFixed(1)}% × ${fmtBRL(lucroL2)}`;
@@ -964,7 +934,6 @@
           `Retorno esperado (${fmtBRL(retornoEsperado2a)}) está ${fmtBRL(Math.abs(saldoPorCliente))} abaixo do esforço na isca (${fmtBRL(esforcoE1)}). Aumente o lucro do 2º item ou reduza o desconto.`;
       }
 
-      // Seção 4: Lote
       document.getElementById("outEsforcoLote").textContent = fmtBRL(esforcoTotalLote);
       document.getElementById("outSubEsforcoLote").textContent =
         `${qtdIscas} × ${fmtBRL(esforcoE1)} de esforço na isca`;
@@ -975,7 +944,6 @@
       document.getElementById("outSubLucroLote").textContent =
         lucroLiquidoLote >= 0 ? "lote fecha no positivo" : "lote exige maior conversão ou lucro no 2º item";
 
-      // Tabela de metas
       const faixas = [30, 45, 55, 65, 75];
       const tbody = document.getElementById("corpoTabelaMetas");
       tbody.innerHTML = faixas
