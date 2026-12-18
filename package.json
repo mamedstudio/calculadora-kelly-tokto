@@ -2,7 +2,5 @@
   "name": "calculadora-kelly-tokto",
   "version": "1.0.0",
   "type": "module",
-  "dependencies": {
-    "@google/genai": "^1.52.0"
-  }
+  "dependencies": {}
 }
