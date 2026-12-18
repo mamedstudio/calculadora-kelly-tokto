@@ -1,16 +1,41 @@
 const cache = new Map();
 const CACHE_TTL_MS = 1000 * 60 * 60 * 6;
 
+function limparTexto(texto) {
+  if (!texto || typeof texto !== "string") return "";
+  return texto
+    .replace(/#+\s*/g, " ")
+    .replace(/\s*\|\s*/g, " · ")
+    .replace(/[-]{2,}/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function resumirObservacao(texto, maxChars = 180) {
+  const limpo = limparTexto(texto);
+  if (limpo.length <= maxChars) return limpo;
+  return `${limpo.slice(0, maxChars).trim()}…`;
+}
+
 function extrairPrecoBRL(texto) {
   if (!texto || typeof texto !== "string") return null;
+
   const matches = [...texto.matchAll(/R\$\s*([\d.]+,\d{2})/gi)];
-  for (const m of matches) {
-    const normalizado = Number(m[1].replace(/\./g, "").replace(",", "."));
-    if (!Number.isNaN(normalizado) && normalizado > 1) {
-      return normalizado;
+  const valores = matches
+    .map((m) => Number(m[1].replace(/\./g, "").replace(",", ".")))
+    .filter((v) => !Number.isNaN(v) && v > 1);
+
+  if (valores.length === 0) return null;
+
+  if (valores.length >= 2) {
+    const primeiro = valores[0];
+    const segundo = valores[1];
+    if (segundo < primeiro && segundo >= primeiro * 0.4) {
+      return segundo;
     }
   }
-  return null;
+
+  return valores[0];
 }
 
 export default async function handler(req, res) {
@@ -78,7 +103,7 @@ export default async function handler(req, res) {
     }
 
     const fontes = resultados.slice(0, 3).map((item) => ({
-      titulo: item.title || "",
+      titulo: limparTexto(item.title || ""),
       url: item.url || "",
     }));
 
@@ -94,10 +119,10 @@ export default async function handler(req, res) {
     const payload = {
       ok: true,
       termo,
-      produtoEncontrado: itemEscolhido?.title || termo,
+      produtoEncontrado: limparTexto(itemEscolhido?.title || termo),
       precoMarketplace: Number(precoEncontrado.toFixed(2)),
       marketplace: itemEscolhido?.url || "Marketplace",
-      observacao: itemEscolhido?.content || "",
+      observacao: resumirObservacao(itemEscolhido?.content || "", 180),
       fontes,
       cached: false,
     };
