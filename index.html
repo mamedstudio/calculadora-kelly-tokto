@@ -399,6 +399,32 @@
       color: var(--amber-text);
     }
 
+    .reading-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 760px) {
+      .reading-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .reading-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 13.5px;
+      color: #1f2937;
+    }
+
+    .reading-box strong {
+      color: var(--text);
+    }
+
     .progress-track {
       height: 10px;
       background: #e5e7eb;
@@ -540,12 +566,12 @@
 
           <div class="field-group">
             <label for="conversao">
-              <span>Conversão p/ 2ª venda (p)</span>
-              <span class="field-hint">na loja</span>
+              <span>Conversão inicial p/ 2ª venda (p)</span>
+              <span class="field-hint">base 30% · ajuste à loja</span>
             </label>
             <div class="input-prefix">
               <span>%</span>
-              <input type="number" id="conversao" value="65" min="1" max="100" step="1" oninput="calcular()" />
+              <input type="number" id="conversao" value="30" min="1" max="100" step="1" oninput="calcular()" />
             </div>
           </div>
 
@@ -600,7 +626,7 @@
           <div class="metric-card green">
             <div class="metric-title">Meta mínima na 2ª venda (L₂)</div>
             <div class="metric-value" id="outMetaSegunda">R$ 0,00</div>
-            <div class="metric-sub" id="outSubMetaSegunda">p/ empatar c/ 65,0% de conversão</div>
+            <div class="metric-sub" id="outSubMetaSegunda">p/ empatar c/ 30,0% de conversão</div>
           </div>
         </div>
       </div>
@@ -611,7 +637,9 @@
       <div class="thermo-header">
         <div>
           <h2>3. Sua 2ª Venda Absorve Esse Esforço? (Termômetro de Kelly)</h2>
-          <p class="card-desc" style="margin-bottom:0;">Compare o lucro líquido real do 2º produto na sua loja contra a meta necessária</p>
+          <p class="card-desc" style="margin-bottom:0;">
+            Premissa inicial de 2ª venda em <strong>30%</strong> (referência cautelosa de recompra no varejo — ajuste para o seu balcão)
+          </p>
         </div>
         <span class="pill" id="pillKelly">• Absorve c/ lucro</span>
       </div>
@@ -628,11 +656,11 @@
         </div>
 
         <div class="field-group">
-          <label for="fracaoKelly">
-            <span>Fração de Kelly (f*)</span>
+          <label for="leituraKellyResumo">
+            <span>Leitura prática de Kelly</span>
           </label>
           <div class="input-prefix">
-            <input type="text" id="fracaoKelly" value="Sem risco" readonly style="background:#f8fafc; font-weight:700;" />
+            <input type="text" id="leituraKellyResumo" value="Folga positiva na média" readonly style="background:#f8fafc; font-weight:700;" />
           </div>
         </div>
       </div>
@@ -640,8 +668,8 @@
       <div class="metrics-grid" style="grid-template-columns: repeat(3, 1fr);">
         <div class="metric-card gray">
           <div class="metric-title">Retorno esperado (2ª venda)</div>
-          <div class="metric-value" id="outRetornoEsperado">R$ 35,75</div>
-          <div class="metric-sub" id="outSubRetornoEsperado">65,0% × R$ 55,00</div>
+          <div class="metric-value" id="outRetornoEsperado">R$ 16,50</div>
+          <div class="metric-sub" id="outSubRetornoEsperado">30,0% × R$ 55,00</div>
         </div>
 
         <div class="metric-card amber">
@@ -652,7 +680,7 @@
 
         <div class="metric-card green">
           <div class="metric-title">Saldo líquido por cliente</div>
-          <div class="metric-value" id="outSaldoCliente">+R$ 35,75</div>
+          <div class="metric-value" id="outSaldoCliente">+R$ 16,50</div>
           <div class="metric-sub" id="outSubSaldoCliente">retorno médio acima do esforço</div>
         </div>
       </div>
@@ -660,8 +688,14 @@
       <div class="progress-track">
         <div class="progress-fill" id="barraKelly"></div>
       </div>
-      <div class="metric-sub" id="textoKelly">
-        Seu lucro atual no 2º produto (R$ 55,00) absorve o esforço com folga média de +R$ 35,75 por cliente.
+
+      <div class="reading-grid">
+        <div class="reading-box" id="textoOQueAconteceu">
+          <strong>O que aconteceu na conta:</strong> carregando cálculo...
+        </div>
+        <div class="reading-box" id="textoOQueFazer">
+          <strong>O que o lojista precisa fazer:</strong> carregando orientação...
+        </div>
       </div>
     </div>
 
@@ -679,13 +713,13 @@
 
         <div class="metric-card blue">
           <div class="metric-title">Retorno esperado das 2ªs vendas</div>
-          <div class="metric-value" id="outRetornoLote">R$ 357,50</div>
-          <div class="metric-sub" id="outSubRetornoLote">em média 6,5 clientes levam o 2º item</div>
+          <div class="metric-value" id="outRetornoLote">R$ 165,00</div>
+          <div class="metric-sub" id="outSubRetornoLote">em média 3,0 clientes levam o 2º item</div>
         </div>
 
         <div class="metric-card green">
           <div class="metric-title">Lucro líquido projetado do lote</div>
-          <div class="metric-value" id="outLucroLote">+R$ 357,50</div>
+          <div class="metric-value" id="outLucroLote">+R$ 165,00</div>
           <div class="metric-sub" id="outSubLucroLote">lote já se paga na 1ª venda</div>
         </div>
       </div>
@@ -819,7 +853,7 @@
       const vantagem = Math.max(0, parseFloat(document.getElementById("vantagemOnline").value) || 0);
       const descPct = Math.max(0, parseFloat(document.getElementById("descontoIscaPct").value) || 0);
       const takePct = Math.max(0, parseFloat(document.getElementById("takeRate").value) || 0);
-      const convPct = Math.min(100, Math.max(1, parseFloat(document.getElementById("conversao").value) || 65));
+      const convPct = Math.min(100, Math.max(1, parseFloat(document.getElementById("conversao").value) || 30));
       const qtdIscas = Math.max(1, parseInt(document.getElementById("qtdIscas").value, 10) || 10);
       const lucroL2 = Math.max(0, parseFloat(document.getElementById("lucroSegundo").value) || 0);
 
@@ -904,34 +938,41 @@
 
       const pill = document.getElementById("pillKelly");
       const barra = document.getElementById("barraKelly");
-      const kellyInput = document.getElementById("fracaoKelly");
-      const textoKelly = document.getElementById("textoKelly");
+      const resumoInput = document.getElementById("leituraKellyResumo");
+      const boxAconteceu = document.getElementById("textoOQueAconteceu");
+      const boxFazer = document.getElementById("textoOQueFazer");
 
       if (esforcoE1 <= 0.005) {
         pill.className = "pill";
         pill.textContent = "• Absorve c/ lucro";
-        kellyInput.value = "Sem risco";
+        resumoInput.value = "Sem esforço extra na isca";
         barra.style.width = "100%";
         barra.style.background = "#10b981";
-        textoKelly.textContent =
-          `Seu lucro atual no 2º produto (${fmtBRL(lucroL2)}) absorve o esforço com folga média de ${fmtSinalBRL(retornoEsperado2a)} por cliente.`;
+        boxAconteceu.innerHTML =
+          `<strong>O que aconteceu na conta:</strong> seu preço líquido na loja (${fmtBRL(precoLiquidoLoja)}) já cobre a referência sem abrir mão de margem na 1ª venda. Com ${convPct.toFixed(0)}% levando um 2º item de ${fmtBRL(lucroL2)} de lucro, o retorno médio adicional é de ${fmtBRL(retornoEsperado2a)} por cliente.`;
+        boxFazer.innerHTML =
+          `<strong>O que o lojista precisa fazer:</strong> mantenha o preço de balcão organizado e aproveite a retirada/entrega para oferecer um 2º item complementar sem forçar desconto na isca.`;
       } else if (saldoPorCliente >= 0) {
         const edgeFrac = lucroL2 > 0 ? Math.max(0, Math.min(1, saldoPorCliente / lucroL2)) : 0;
         pill.className = "pill";
         pill.textContent = "• Absorve c/ lucro";
-        kellyInput.value = `${(edgeFrac * 100).toFixed(0)}% (Kelly)`;
+        resumoInput.value = `Folga ${fmtSinalBRL(saldoPorCliente)}/cliente (${(edgeFrac * 100).toFixed(0)}% da L₂)`;
         barra.style.width = `${Math.min(100, Math.max(25, (retornoEsperado2a / esforcoE1) * 50))}%`;
         barra.style.background = "#10b981";
-        textoKelly.textContent =
-          `Seu lucro atual no 2º produto (${fmtBRL(lucroL2)}) absorve o esforço com folga média de ${fmtSinalBRL(saldoPorCliente)} por cliente.`;
+        boxAconteceu.innerHTML =
+          `<strong>O que aconteceu na conta:</strong> você abriu mão de ${fmtBRL(esforcoE1)} na 1ª venda. Na premissa de ${convPct.toFixed(0)}% de 2ª compra com ${fmtBRL(lucroL2)} de lucro líquido, cada cliente devolve ${fmtBRL(retornoEsperado2a)} na média e deixa sobra de ${fmtSinalBRL(saldoPorCliente)}.`;
+        boxFazer.innerHTML =
+          `<strong>O que o lojista precisa fazer:</strong> garanta que o atendimento ofereça ativamente o 2º produto e acompanhe sua taxa real no balcão — se ela ficar abaixo de ${convPct.toFixed(0)}%, a folga encolhe.`;
       } else {
         pill.className = "pill warn";
         pill.textContent = "• Abaixo do empate";
-        kellyInput.value = "0% (Ajustar L₂)";
+        resumoInput.value = `Falta ${fmtBRL(Math.abs(saldoPorCliente))}/cliente p/ empatar`;
         barra.style.width = `${Math.max(8, Math.min(95, (retornoEsperado2a / esforcoE1) * 100))}%`;
         barra.style.background = "#f59e0b";
-        textoKelly.textContent =
-          `Retorno esperado (${fmtBRL(retornoEsperado2a)}) está ${fmtBRL(Math.abs(saldoPorCliente))} abaixo do esforço na isca (${fmtBRL(esforcoE1)}). Aumente o lucro do 2º item ou reduza o desconto.`;
+        boxAconteceu.innerHTML =
+          `<strong>O que aconteceu na conta:</strong> o esforço da 1ª venda (${fmtBRL(esforcoE1)}) é maior que o retorno médio esperado da 2ª compra (${fmtBRL(retornoEsperado2a)} para ${convPct.toFixed(0)}% de conversão × ${fmtBRL(lucroL2)} de lucro), deixando saldo médio de ${fmtSinalBRL(saldoPorCliente)} por cliente.`;
+        boxFazer.innerHTML =
+          `<strong>O que o lojista precisa fazer:</strong> reduza o esforço/desconto da 1ª venda, escolha um 2º produto com lucro maior (meta mínima de ${fmtBRL(metaMinimaL2)}) ou trabalhe para subir a conversão de 2ª compra.`;
       }
 
       document.getElementById("outEsforcoLote").textContent = fmtBRL(esforcoTotalLote);
