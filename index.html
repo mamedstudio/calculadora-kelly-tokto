@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calculadora Tokto vs. Marketplace — Esforço na 1ª Venda &amp; Meta na 2ª (Kelly)</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --success: #059669;
+      --success-soft: #ecfdf5;
+      --warning: #d97706;
+      --warning-soft: #fffbeb;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      padding: 20px 14px 48px;
+      line-height: 1.45;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    header {
+      margin-bottom: 20px;
+    }
+
+    header .badge {
+      display: inline-block;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+      letter-spacing: 0.3px;
+    }
+
+    header h1 {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.4px;
+      margin-bottom: 4px;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 14px;
+      max-width: 760px;
+    }
+
+    .grid-main {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 780px) {
+      .grid-main {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: 0 2px 10px rgba(17, 24, 39, 0.03);
+      margin-bottom: 16px;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .card h2 {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .card .subtitle {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: #374151;
+    }
+
+    .field label span.hint {
+      font-weight: 400;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .input-group {
+      display: flex;
+      align-items: center;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #fff;
+      transition: border-color 0.15s;
+    }
+
+    .input-group:focus-within {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .input-prefix,
+    .input-suffix {
+      background: #f9fafb;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 9px 11px;
+      border-right: 1px solid #e5e7eb;
+      user-select: none;
+    }
+
+    .input-suffix {
+      border-right: none;
+      border-left: 1px solid #e5e7eb;
+    }
+
+    .input-group input {
+      width: 100%;
+      border: none;
+      outline: none;
+      padding: 9px 11px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .kpi-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    @media (max-width: 680px) {
+      .kpi-grid-3 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .kpi {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px;
+      background: #f9fafb;
+    }
+
+    .kpi.highlight {
+      background: var(--primary-soft);
+      border-color: #bfdbfe;
+    }
+
+    .kpi.safe {
+      background: var(--success-soft);
+      border-color: #a7f3d0;
+    }
+
+    .kpi.warn {
+      background: var(--warning-soft);
+      border-color: #fde68a;
+    }
+
+    .kpi.bad {
+      background: var(--danger-soft);
+      border-color: #fecaca;
+    }
+
+    .kpi .kpi-label {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .kpi .kpi-value {
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+    }
+
+    .kpi.highlight .kpi-value { color: var(--primary-dark); }
+    .kpi.safe .kpi-value { color: var(--success); }
+    .kpi.warn .kpi-value { color: var(--warning); }
+    .kpi.bad .kpi-value { color: var(--danger); }
+
+    .kpi .kpi-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .note-box {
+      margin-top: 12px;
+      padding: 11px 13px;
+      border-radius: 10px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      color: #374151;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    .status-pill.ok {
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    .status-pill.warn {
+      background: var(--warning-soft);
+      color: var(--warning);
+    }
+
+    .status-pill.bad {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 700;
+      background: #f9fafb;
+    }
+
+    tr.active-row {
+      background: var(--primary-soft);
+      font-weight: 700;
+    }
+
+    .bar-track {
+      height: 10px;
+      width: 100%;
+      background: #e5e7eb;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 12px 0 8px;
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 50%;
+      border-radius: 999px;
+      transition: width 0.2s ease, background 0.2s ease;
+    }
+
+    .btn-copy {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #16a34a;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-copy:hover {
+      background: #15803d;
+    }
+
+    .actions-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+
+    .copy-feedback {
+      font-size: 12.5px;
+      color: var(--success);
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <span class="badge">TOKTO · COMBATE AO MARKETPLACE + CRITÉRIO DE KELLY</span>
+      <h1>Não baixe o desconto na 1ª venda: descubra quanto absorver na 2ª</h1>
+      <p>O preço final ao consumidor (já com os <strong>15% do Tokto</strong>) precisa bater o marketplace. A fórmula de Kelly entra para mostrar <strong>o esforço real em apenas 10 produtos-isca</strong> e quanto a 2ª venda dentro da loja precisa devolver.</p>
+    </header>
+
+    <div class="grid-main">
+      <!-- ENTRADAS -->
+      <section class="card" style="margin-bottom:0;">
+        <div class="card-header">
+          <div>
+            <h2>1. Batalha contra o Marketplace</h2>
+            <p class="subtitle">Defina o preço online que você precisa vencer</p>
+          </div>
+        </div>
+
+        <div class="row-2">
+          <div class="field">
+            <label for="pLojaNormal">Preço normal na loja (P₁)</label>
+            <div class="input-group">
+              <span class="input-prefix">R$</span>
+              <input type="number" id="pLojaNormal" value="100" min="1" step="1" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="pMkt">Preço no Marketplace</label>
+            <div class="input-group">
+              <span class="input-prefix">R$</span>
+              <input type="number" id="pMkt" value="80" min="1" step="1" />
+            </div>
+          </div>
+        </div>
+
+        <div class="row-2">
+          <div class="field">
+            <label for="diffVencer">Vantagem p/ vencer online</label>
+            <div class="input-group">
+              <span class="input-prefix">R$</span>
+              <input type="number" id="diffVencer" value="1" min="0" step="0.5" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="takeRate">Take rate Tokto <span class="hint">(no preço final)</span></label>
+            <div class="input-group">
+              <input type="number" id="takeRate" value="15" min="0" max="50" step="0.5" />
+              <span class="input-suffix">%</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="row-2">
+          <div class="field">
+            <label for="conv">Conversão p/ 2ª venda (p)</label>
+            <div class="input-group">
+              <input type="number" id="conv" value="65" min="1" max="100" step="1" />
+              <span class="input-suffix">%</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="qtdLote">Nº de produtos-isca</label>
+            <div class="input-group">
+              <input type="number" id="qtdLote" value="10" min="1" max="100" step="1" />
+              <span class="input-suffix">itens</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RESULTADO DA 1ª VENDA (ESFORÇO TRAVADO) -->
+      <section class="card" style="margin-bottom:0;">
+        <div class="card-header">
+          <div>
+            <h2>2. Esforço Real na 1ª Venda</h2>
+            <p class="subtitle">Travado pelo preço da concorrência digital</p>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi highlight">
+            <div class="kpi-label">Preço final no Tokto</div>
+            <div class="kpi-value" id="kpiPrecoFinal">R$ 79,00</div>
+            <div class="kpi-sub" id="kpiPrecoFinalSub">Vence o digital em R$ 1,00</div>
+          </div>
+
+          <div class="kpi">
+            <div class="kpi-label">Preço líquido da loja (P₁ ÷ 1,15)</div>
+            <div class="kpi-value" id="kpiPrecoLoja">R$ 68,70</div>
+            <div class="kpi-sub" id="kpiTaxaSub">+ R$ 10,30 de taxa Tokto (cliente)</div>
+          </div>
+
+          <div class="kpi warn">
+            <div class="kpi-label">Esforço / desconto na isca (E₁)</div>
+            <div class="kpi-value" id="kpiEsforco">R$ 31,30</div>
+            <div class="kpi-sub" id="kpiEsforcoPct">31,3% sobre o preço de balcão</div>
+          </div>
+
+          <div class="kpi safe">
+            <div class="kpi-label">Meta mínima na 2ª venda (L₂)</div>
+            <div class="kpi-value" id="kpiL2Min">R$ 48,15</div>
+            <div class="kpi-sub" id="kpiL2MinSub">p/ empatar c/ 65% de conversão</div>
+          </div>
+        </div>
+
+        <div class="note-box" id="notaEstrategica">
+          Não recue no preço de combate! Em vez de perder o cliente para o marketplace, você absorve <strong>R$ 31,30</strong> nesta isca para ganhar a chance de vender o 2º item dentro da loja.
+        </div>
+      </section>
+    </div>
+
+    <!-- REALIDADE DA 2ª VENDA + KELLY -->
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <h2>3. Sua 2ª Venda Absorve Esse Esforço? (Termômetro de Kelly)</h2>
+          <p class="subtitle">Compare o lucro líquido real do 2º produto na sua loja contra a meta necessária</p>
+        </div>
+        <span class="status-pill ok" id="statusPill">● Absorve c/ lucro</span>
+      </div>
+
+      <div class="row-2" style="max-width:520px; margin-bottom:14px;">
+        <div class="field" style="margin-bottom:0;">
+          <label for="l2Real">Lucro líquido atual do 2º produto (L₂)</label>
+          <div class="input-group">
+            <span class="input-prefix">R$</span>
+            <input type="number" id="l2Real" value="55" min="0" step="1" />
+          </div>
+        </div>
+        <div class="field" style="margin-bottom:0;">
+          <label>Fração de Kelly (f*)</label>
+          <div class="kpi" style="padding:8px 12px; border-radius:10px;">
+            <div class="kpi-value" id="kpiKelly" style="font-size:17px;">+45,1%</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="kpi-grid-3">
+        <div class="kpi">
+          <div class="kpi-label">Retorno esperado (2ª venda)</div>
+          <div class="kpi-value" id="kpiExp2">R$ 35,75</div>
+          <div class="kpi-sub" id="kpiExp2Sub">65% × R$ 55,00</div>
+        </div>
+
+        <div class="kpi warn">
+          <div class="kpi-label">Esforço travado na isca (E₁)</div>
+          <div class="kpi-value" id="kpiEsforcoComp">R$ 31,30</div>
+          <div class="kpi-sub">p/ vencer o marketplace</div>
+        </div>
+
+        <div class="kpi safe" id="kpiSaldoBox">
+          <div class="kpi-label">Saldo líquido por cliente</div>
+          <div class="kpi-value" id="kpiSaldo">+R$ 4,45</div>
+          <div class="kpi-sub" id="kpiSaldoSub">retorno médio acima do esforço</div>
+        </div>
+      </div>
+
+      <div class="bar-track">
+        <div class="bar-fill" id="barFill"></div>
+      </div>
+      <p style="font-size:13px; color:#374151;" id="msgKelly"></p>
+    </section>
+
+    <!-- LOTE DE 10 PRODUTOS -->
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <h2>4. Visão do Lote (Combate Focado em Poucos Produtos)</h2>
+          <p class="subtitle">Você não precisa guerrear na loja inteira — apenas nos produtos-isca selecionados</p>
+        </div>
+      </div>
+
+      <div class="kpi-grid-3">
+        <div class="kpi">
+          <div class="kpi-label">Esforço total no lote (se 0 levarem o 2º)</div>
+          <div class="kpi-value" id="loteEsforco">R$ 313,04</div>
+          <div class="kpi-sub" id="loteEsforcoSub">10 × R$ 31,30 de combate ao online</div>
+        </div>
+
+        <div class="kpi highlight">
+          <div class="kpi-label">Retorno esperado das 2ªs vendas</div>
+          <div class="kpi-value" id="loteRetorno">R$ 357,50</div>
+          <div class="kpi-sub" id="loteRetornoSub">em média 6,5 clientes levam o 2º item</div>
+        </div>
+
+        <div class="kpi safe" id="loteSaldoBox">
+          <div class="kpi-label" id="loteSaldoLabel">Lucro líquido projetado do lote</div>
+          <div class="kpi-value" id="loteSaldo">+R$ 44,46</div>
+          <div class="kpi-sub" id="loteVendasSub">precisa de 6 2ªs vendas p/ empatar</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TABELA DE SENSIBILIDADE -->
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <h2>Tabela de Metas: qual lucro a 2ª venda precisa ter?</h2>
+          <p class="subtitle">Se a taxa de conversão de balcão mudar, veja o lucro mínimo exigido no 2º produto para bater o marketplace</p>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Conversão p/ 2ª venda (p)</th>
+              <th>Lucro mínimo no 2º item (Empate)</th>
+              <th>Lucro ideal no 2º item (Half Kelly)</th>
+              <th>2ªs vendas p/ pagar o lote</th>
+            </tr>
+          </thead>
+          <tbody id="sensBody"></tbody>
+        </table>
+      </div>
+
+      <div class="actions-row">
+        <button type="button" class="btn-copy" id="btnCopiar">
+          📋 Copiar resumo para WhatsApp
+        </button>
+        <span class="copy-feedback" id="copyFeedback"></span>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const fmt = (v) =>
+      new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(v);
+    const fmtPct = (v) => v.toFixed(1).replace(".", ",") + "%";
+    const el = (id) => document.getElementById(id);
+
+    let ultimoResumo = "";
+
+    function calcular() {
+      const pLojaNormal = Math.max(1, parseFloat(el("pLojaNormal").value) || 100);
+      const pMkt = Math.max(1, parseFloat(el("pMkt").value) || 80);
+      const diffVencer = Math.max(0, parseFloat(el("diffVencer").value) || 0);
+      const t = Math.max(0, parseFloat(el("takeRate").value) || 0) / 100;
+      const pPct = Math.min(100, Math.max(1, parseFloat(el("conv").value) || 65));
+      const p = pPct / 100;
+      const q = 1 - p;
+      const qtdLote = Math.max(1, parseInt(el("qtdLote").value, 10) || 10);
+      const l2Real = Math.max(0, parseFloat(el("l2Real").value) || 0);
+
+      // 1. Preço final ao consumidor que bate o marketplace (já com 15% Tokto)
+      const precoFinal = Math.max(0.01, pMkt - diffVencer);
+      const precoLoja = precoFinal / (1 + t);
+      const taxaTokto = precoFinal - precoLoja;
+
+      // Esforço (desconto absorvido pela loja para vencer o digital)
+      const esforco = Math.max(0, pLojaNormal - precoLoja);
+      const esforcoPct = (esforco / pLojaNormal) * 100;
+
+      // Meta mínima na 2ª venda para absorver o esforço da 1ª
+      const l2Min = esforco / p;
+
+      el("kpiPrecoFinal").textContent = fmt(precoFinal);
+      el("kpiPrecoFinalSub").textContent = diffVencer > 0
+        ? `Vence o online em ${fmt(diffVencer)}`
+        : "Empata com o preço online";
+      el("kpiPrecoLoja").textContent = fmt(precoLoja);
+      el("kpiTaxaSub").textContent = `+ ${fmt(taxaTokto)} de taxa Tokto (cliente)`;
+      el("kpiEsforco").textContent = fmt(esforco);
+      el("kpiEsforcoPct").textContent = `${fmtPct(esforcoPct)} sobre o preço de balcão`;
+      el("kpiL2Min").textContent = fmt(l2Min);
+      el("kpiL2MinSub").textContent = `p/ empatar c/ ${fmtPct(pPct)} de conversão`;
+
+      el("notaEstrategica").innerHTML = esforco > 0
+        ? `Não recue no preço de combate! Em vez de perder o cliente para o marketplace, você absorve <strong>${fmt(esforco)}</strong> nesta isca para ganhar a chance de vender o 2º item dentro da loja.`
+        : `Seu preço normal na loja já vence o marketplace mesmo com os <strong>${fmtPct(t * 100)} do Tokto</strong> incluídos — esforço zero na 1ª venda!`;
+
+      // 2. Termômetro de Kelly: a 2ª venda real absorve o esforço E1?
+      const exp2 = p * l2Real;
+      const saldo = exp2 - esforco;
+      const b = esforco > 0 ? l2Real / esforco : 0;
+      const kelly = esforco > 0 ? (p - q / b) * 100 : 100;
+
+      el("kpiKelly").textContent = esforco > 0
+        ? (kelly >= 0 ? "+" : "") + fmtPct(kelly)
+        : "Sem risco";
+      el("kpiExp2").textContent = fmt(exp2);
+      el("kpiExp2Sub").textContent = `${fmtPct(pPct)} × ${fmt(l2Real)}`;
+      el("kpiEsforcoComp").textContent = fmt(esforco);
+      el("kpiSaldo").textContent = (saldo >= 0 ? "+" : "") + fmt(saldo);
+
+      const saldoBox = el("kpiSaldoBox");
+      const statusPill = el("statusPill");
+      const barFill = el("barFill");
+
+      if (esforco === 0 || saldo >= esforco * 0.15) {
+        saldoBox.className = "kpi safe";
+        statusPill.className = "status-pill ok";
+        statusPill.textContent = "● Absorve c/ lucro";
+        barFill.style.background = "#059669";
+        barFill.style.width = "85%";
+        el("msgKelly").innerHTML = `Seu lucro atual no 2º produto (<strong>${fmt(l2Real)}</strong>) absorve o esforço de combate ao marketplace com folga média de <strong>+${fmt(saldo)}</strong> por cliente.`;
+      } else if (saldo >= 0) {
+        saldoBox.className = "kpi warn";
+        statusPill.className = "status-pill warn";
+        statusPill.textContent = "● No empate";
+        barFill.style.background = "#d97706";
+        barFill.style.width = "50%";
+        el("msgKelly").innerHTML = `Você empata o esforço de <strong>${fmt(esforco)}</strong> (saldo <strong>+${fmt(saldo)}</strong>). Para ter margem de segurança (Half Kelly), busque um 2º produto ou combo com lucro acima de <strong>${fmt(l2Min)}</strong>.`;
+      } else {
+        saldoBox.className = "kpi bad";
+        statusPill.className = "status-pill bad";
+        statusPill.textContent = "● Faltam " + fmt(Math.abs(saldo)) + "/cliente";
+        barFill.style.background = "#dc2626";
+        barFill.style.width = "20%";
+        el("msgKelly").innerHTML = `Não baixe o desconto da 1ª venda! Com <strong>${fmtPct(pPct)}</strong> de conversão, suba o ticket/margem da 2ª venda de <strong>${fmt(l2Real)}</strong> para pelo menos <strong>${fmt(l2Min)}</strong> (faltam <strong>${fmt(l2Min - l2Real)}</strong> de lucro líquido no item complementar).`;
+      }
+
+      // 3. Visão do lote de 10 produtos
+      const loteEsforco = qtdLote * esforco;
+      const loteRetorno = qtdLote * exp2;
+      const loteSaldo = loteRetorno - loteEsforco;
+      const vendasEmpate = l2Real > 0 ? Math.ceil(loteEsforco / l2Real) : 0;
+
+      el("loteEsforco").textContent = fmt(loteEsforco);
+      el("loteEsforcoSub").textContent = `${qtdLote} × ${fmt(esforco)} de combate ao online`;
+      el("loteRetorno").textContent = fmt(loteRetorno);
+      el("loteRetornoSub").textContent = `em média ${(qtdLote * p).toFixed(1).replace(".", ",")} clientes levam o 2º item`;
+      el("loteSaldo").textContent = (loteSaldo >= 0 ? "+" : "") + fmt(loteSaldo);
+
+      const loteSaldoBox = el("loteSaldoBox");
+      if (loteSaldo >= 0) {
+        loteSaldoBox.className = "kpi safe";
+        el("loteSaldoLabel").textContent = "Lucro líquido projetado do lote";
+      } else {
+        loteSaldoBox.className = "kpi bad";
+        el("loteSaldoLabel").textContent = "Prejuízo projetado do lote";
+      }
+      el("loteVendasSub").textContent = esforco === 0
+        ? "lote já se paga na 1ª venda"
+        : (l2Real > 0 ? `precisa de ${vendasEmpate} 2ªs vendas p/ empatar` : "informe o lucro do 2º item");
+
+      // 4. Tabela de metas por taxa de conversão
+      const taxas = [30, 45, 55, 65, 75, 85];
+      if (!taxas.includes(Math.round(pPct))) {
+        taxas.push(Math.round(pPct));
+        taxas.sort((a, b) => a - b);
+      }
+      const tbody = el("sensBody");
+      tbody.innerHTML = "";
+      taxas.forEach((tx) => {
+        const tp = tx / 100;
+        const lMin = esforco / tp;
+        const lIdeal = lMin * 1.5; // margem acima do empate
+        const vEmp = l2Real > 0 ? Math.ceil(loteEsforco / l2Real) : "—";
+        const tr = document.createElement("tr");
+        if (Math.abs(tx - pPct) < 0.5) tr.className = "active-row";
+        tr.innerHTML = `
+          <td>${fmtPct(tx)}</td>
+          <td>${fmt(lMin)}</td>
+          <td>${fmt(lIdeal)}</td>
+          <td>${l2Real > 0 ? vEmp + " vendas" : "—"}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      ultimoResumo =
+        `*Simulação Tokto vs. Marketplace (Kelly)*\n` +
+        `• Preço normal loja: ${fmt(pLojaNormal)}\n` +
+        `• Preço Marketplace: ${fmt(pMkt)} → Preço final Tokto: ${fmt(precoFinal)} (c/ ${fmtPct(t * 100)} incluso)\n` +
+        `• Preço líquido loja: ${fmt(precoLoja)} | Esforço na isca: ${fmt(esforco)}\n` +
+        `• Conversão 2ª venda: ${fmtPct(pPct)}\n` +
+        `• Meta mínima de lucro na 2ª venda: ${fmt(l2Min)}\n` +
+        `• Com 2ª venda de ${fmt(l2Real)}: saldo ${(saldo >= 0 ? "+" : "")}${fmt(saldo)}/cliente (Kelly: ${fmtPct(kelly)})\n` +
+        `• Lote de ${qtdLote} iscas: esforço máx. ${fmt(loteEsforco)} | retorno esp. ${fmt(loteRetorno)}.`;
+    }
+
+    ["pLojaNormal", "pMkt", "diffVencer", "takeRate", "conv", "qtdLote", "l2Real"].forEach((id) => {
+      el(id).addEventListener("input", calcular);
+    });
+
+    el("btnCopiar").addEventListener("click", () => {
+      navigator.clipboard.writeText(ultimoResumo).then(() => {
+        el("copyFeedback").textContent = "Resumo copiado!";
+        setTimeout(() => { el("copyFeedback").textContent = ""; }, 2500);
+      });
+    });
+
+    calcular();
+  </script>
+</body>
+</html>
