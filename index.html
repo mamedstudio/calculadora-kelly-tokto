@@ -113,6 +113,99 @@
       margin-top: 2px;
     }
 
+    .search-box {
+      background: #f8fafc;
+      border: 1px solid #dbeafe;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+
+    .search-box label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #1e3a8a;
+      margin-bottom: 6px;
+    }
+
+    .search-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    @media (max-width: 540px) {
+      .search-row {
+        flex-direction: column;
+      }
+    }
+
+    .search-row input {
+      flex: 1;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 13.5px;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+    }
+
+    .search-row input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .btn-search {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-search:hover:not(:disabled) {
+      background: var(--primary-dark);
+    }
+
+    .btn-search:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .search-status {
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .search-status.ok {
+      color: var(--success);
+      font-weight: 600;
+    }
+
+    .search-status.err {
+      color: var(--danger);
+      font-weight: 600;
+    }
+
+    .fontes-list {
+      margin-top: 5px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 11.5px;
+    }
+
+    .fontes-list a {
+      color: var(--primary);
+      text-decoration: underline;
+    }
+
     .field {
       margin-bottom: 12px;
     }
@@ -375,8 +468,26 @@
         <div class="card-header">
           <div>
             <h2>1. Batalha contra o Marketplace</h2>
-            <p class="subtitle">Defina o preço online que você precisa vencer</p>
+            <p class="subtitle">Busque na web ou informe o preço online a vencer</p>
           </div>
+        </div>
+
+        <div class="search-box">
+          <label for="buscaProduto">Buscar preço no marketplace via IA</label>
+          <div class="search-row">
+            <input
+              type="text"
+              id="buscaProduto"
+              placeholder="Ex.: Air Fryer Mondial 4L 110v ou Creatina 300g"
+            />
+            <button type="button" class="btn-search" id="btnBuscarPreco">
+              Buscar preço online
+            </button>
+          </div>
+          <div class="search-status" id="buscaStatus">
+            Digite o produto/modelo e clique em buscar (ou preencha o preço do marketplace direto abaixo).
+          </div>
+          <div class="fontes-list" id="fontesLista"></div>
         </div>
 
         <div class="row-2">
@@ -384,7 +495,7 @@
             <label for="pLojaNormal">Preço normal na loja (P₁)</label>
             <div class="input-group">
               <span class="input-prefix">R$</span>
-              <input type="number" id="pLojaNormal" value="100" min="1" step="1" />
+              <input type="number" id="pLojaNormal" value="100" min="1" step="0.01" />
             </div>
           </div>
 
@@ -392,7 +503,7 @@
             <label for="pMkt">Preço no Marketplace</label>
             <div class="input-group">
               <span class="input-prefix">R$</span>
-              <input type="number" id="pMkt" value="80" min="1" step="1" />
+              <input type="number" id="pMkt" value="80" min="1" step="0.01" />
             </div>
           </div>
         </div>
@@ -608,16 +719,12 @@
       const qtdLote = Math.max(1, parseInt(el("qtdLote").value, 10) || 10);
       const l2Real = Math.max(0, parseFloat(el("l2Real").value) || 0);
 
-      // 1. Preço final ao consumidor que bate o marketplace (já com 15% Tokto)
       const precoFinal = Math.max(0.01, pMkt - diffVencer);
       const precoLoja = precoFinal / (1 + t);
       const taxaTokto = precoFinal - precoLoja;
 
-      // Esforço (desconto absorvido pela loja para vencer o digital)
       const esforco = Math.max(0, pLojaNormal - precoLoja);
       const esforcoPct = (esforco / pLojaNormal) * 100;
-
-      // Meta mínima na 2ª venda para absorver o esforço da 1ª
       const l2Min = esforco / p;
 
       el("kpiPrecoFinal").textContent = fmt(precoFinal);
@@ -635,7 +742,6 @@
         ? `Não recue no preço de combate! Em vez de perder o cliente para o marketplace, você absorve <strong>${fmt(esforco)}</strong> nesta isca para ganhar a chance de vender o 2º item dentro da loja.`
         : `Seu preço normal na loja já vence o marketplace mesmo com os <strong>${fmtPct(t * 100)} do Tokto</strong> incluídos — esforço zero na 1ª venda!`;
 
-      // 2. Termômetro de Kelly: a 2ª venda real absorve o esforço E1?
       const exp2 = p * l2Real;
       const saldo = exp2 - esforco;
       const b = esforco > 0 ? l2Real / esforco : 0;
@@ -676,7 +782,6 @@
         el("msgKelly").innerHTML = `Não baixe o desconto da 1ª venda! Com <strong>${fmtPct(pPct)}</strong> de conversão, suba o ticket/margem da 2ª venda de <strong>${fmt(l2Real)}</strong> para pelo menos <strong>${fmt(l2Min)}</strong> (faltam <strong>${fmt(l2Min - l2Real)}</strong> de lucro líquido no item complementar).`;
       }
 
-      // 3. Visão do lote de 10 produtos
       const loteEsforco = qtdLote * esforco;
       const loteRetorno = qtdLote * exp2;
       const loteSaldo = loteRetorno - loteEsforco;
@@ -700,7 +805,6 @@
         ? "lote já se paga na 1ª venda"
         : (l2Real > 0 ? `precisa de ${vendasEmpate} 2ªs vendas p/ empatar` : "informe o lucro do 2º item");
 
-      // 4. Tabela de metas por taxa de conversão
       const taxas = [30, 45, 55, 65, 75, 85];
       if (!taxas.includes(Math.round(pPct))) {
         taxas.push(Math.round(pPct));
@@ -711,7 +815,7 @@
       taxas.forEach((tx) => {
         const tp = tx / 100;
         const lMin = esforco / tp;
-        const lIdeal = lMin * 1.5; // margem acima do empate
+        const lIdeal = lMin * 1.5;
         const vEmp = l2Real > 0 ? Math.ceil(loteEsforco / l2Real) : "—";
         const tr = document.createElement("tr");
         if (Math.abs(tx - pPct) < 0.5) tr.className = "active-row";
@@ -735,8 +839,74 @@
         `• Lote de ${qtdLote} iscas: esforço máx. ${fmt(loteEsforco)} | retorno esp. ${fmt(loteRetorno)}.`;
     }
 
+    async function buscarPrecoOnline() {
+      const produto = el("buscaProduto").value.trim();
+      const btn = el("btnBuscarPreco");
+      const statusEl = el("buscaStatus");
+      const fontesEl = el("fontesLista");
+
+      if (produto.length < 3) {
+        statusEl.className = "search-status err";
+        statusEl.textContent = "Digite pelo menos 3 caracteres do nome ou modelo do produto.";
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Buscando...";
+      statusEl.className = "search-status";
+      statusEl.textContent = "Consultando marketplaces na web via Gemini...";
+      fontesEl.innerHTML = "";
+
+      try {
+        const resp = await fetch("/api/buscar-preco", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ produto }),
+        });
+
+        const data = await resp.json();
+
+        if (!resp.ok || !data.ok || typeof data.precoMarketplace !== "number") {
+          statusEl.className = "search-status err";
+          statusEl.textContent = data.mensagem || data.error || "Não foi possível achar um preço confiável; preencha manualmente.";
+          return;
+        }
+
+        el("pMkt").value = data.precoMarketplace.toFixed(2);
+        el("pMkt").dispatchEvent(new Event("input"));
+
+        const extra = [data.marketplace, data.observacao, data.cached ? "cache" : null]
+          .filter(Boolean)
+          .join(" · ");
+
+        statusEl.className = "search-status ok";
+        statusEl.textContent = `Encontrado: ${fmt(data.precoMarketplace)} (${data.produtoEncontrado})${extra ? " — " + extra : ""}`;
+
+        if (Array.isArray(data.fontes) && data.fontes.length > 0) {
+          fontesEl.innerHTML = data.fontes
+            .filter((f) => f && f.url)
+            .map((f) => `<a href="${f.url}" target="_blank" rel="noopener noreferrer">${f.titulo || "Fonte"}</a>`)
+            .join(" · ");
+        }
+      } catch (err) {
+        statusEl.className = "search-status err";
+        statusEl.textContent = "Erro de comunicação com /api/buscar-preco. Verifique a rota e a GEMINI_API_KEY na Vercel.";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Buscar preço online";
+      }
+    }
+
     ["pLojaNormal", "pMkt", "diffVencer", "takeRate", "conv", "qtdLote", "l2Real"].forEach((id) => {
       el(id).addEventListener("input", calcular);
+    });
+
+    el("btnBuscarPreco").addEventListener("click", buscarPrecoOnline);
+    el("buscaProduto").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        buscarPrecoOnline();
+      }
     });
 
     el("btnCopiar").addEventListener("click", () => {
