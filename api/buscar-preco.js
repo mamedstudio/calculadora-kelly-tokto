@@ -17,14 +17,17 @@ function resumirObservacao(texto, maxChars = 180) {
   return `${limpo.slice(0, maxChars).trim()}…`;
 }
 
-function extrairPrecoBRL(texto) {
-  if (!texto || typeof texto !== "string") return null;
+function extrairTodosPrecosBRL(texto) {
+  if (!texto || typeof texto !== "string") return [];
 
   const matches = [...texto.matchAll(/R\$\s*([\d.]+,\d{2})/gi)];
-  const valores = matches
+  return matches
     .map((m) => Number(m[1].replace(/\./g, "").replace(",", ".")))
     .filter((v) => !Number.isNaN(v) && v > 1);
+}
 
+function extrairPrecoBRL(texto) {
+  const valores = extrairTodosPrecosBRL(texto);
   if (valores.length === 0) return null;
 
   if (valores.length >= 2) {
@@ -36,6 +39,36 @@ function extrairPrecoBRL(texto) {
   }
 
   return valores[0];
+}
+
+function montarUnicaSugestao(resultados, itemEscolhido, precoEncontrado, termoPrincipal) {
+  const termoLimpo = termoPrincipal.toLowerCase();
+
+  for (const item of resultados) {
+    if (item === itemEscolhido) continue;
+
+    const titulo = limparTexto(item?.title || "");
+    if (!titulo) continue;
+
+    const combinado = `${titulo} ${item?.content || ""}`;
+    const precosItem = extrairTodosPrecosBRL(combinado);
+    const precoSugestao =
+      precosItem.find((v) => Math.abs(v - precoEncontrado) > 0.05) ??
+      precosItem[0] ??
+      null;
+
+    const tituloCurto = titulo.slice(0, 75).trim();
+    if (tituloCurto.toLowerCase() === termoLimpo && !precoSugestao) continue;
+
+    return [
+      {
+        titulo: tituloCurto,
+        preco: precoSugestao !== null ? Number(precoSugestao.toFixed(2)) : null,
+      },
+    ];
+  }
+
+  return [];
 }
 
 export default async function handler(req, res) {
@@ -59,7 +92,7 @@ export default async function handler(req, res) {
       return res.status(400).json({ ok: false, error: "Informe o nome ou modelo do produto." });
     }
 
-    const chaveCache = termo.toLowerCase();
+    const chaveCache = `ml:${termo.toLowerCase()}`;
     const itemCache = cache.get(chaveCache);
     if (itemCache && Date.now() - itemCache.timestamp < CACHE_TTL_MS) {
       return res.status(200).json({ ...itemCache.data, cached: true });
@@ -72,7 +105,7 @@ export default async function handler(req, res) {
       },
       body: JSON.stringify({
         api_key: tavilyKey,
-        query: `${termo} preço R$ mercado livre shopee amazon`,
+        query: `${termo} site:mercadolivre.com.br preço R$`,
         search_depth: "basic",
         max_results: 5,
       }),
@@ -112,17 +145,26 @@ export default async function handler(req, res) {
         ok: false,
         termo,
         fontes,
+        tambemCompraram: [],
         mensagem: "Não foi encontrado um valor em R$ explícito nos resultados da Tavily.",
       });
     }
+
+    const tambemCompraram = montarUnicaSugestao(
+      resultados,
+      itemEscolhido,
+      precoEncontrado,
+      termo
+    );
 
     const payload = {
       ok: true,
       termo,
       produtoEncontrado: limparTexto(itemEscolhido?.title || termo),
       precoMarketplace: Number(precoEncontrado.toFixed(2)),
-      marketplace: itemEscolhido?.url || "Marketplace",
+      marketplace: itemEscolhido?.url || "Mercado Livre",
       observacao: resumirObservacao(itemEscolhido?.content || "", 180),
+      tambemCompraram,
       fontes,
       cached: false,
     };
