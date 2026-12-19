@@ -432,50 +432,6 @@
       margin-bottom: 10px;
     }
 
-    .single-suggestion-box {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      background: #ffffff;
-      border: 1px solid #dbeafe;
-      border-radius: 10px;
-      padding: 10px 12px;
-      margin-bottom: 12px;
-      flex-wrap: wrap;
-    }
-
-    .single-suggestion-text {
-      font-size: 13.5px;
-      color: #1f2937;
-    }
-
-    .single-suggestion-actions {
-      display: flex;
-      gap: 8px;
-    }
-
-    .btn-mini {
-      border: 1px solid #93c5fd;
-      background: #eff6ff;
-      color: #1d4ed8;
-      border-radius: 8px;
-      padding: 6px 10px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .btn-mini:hover {
-      background: #dbeafe;
-    }
-
-    .btn-mini.ghost {
-      border-color: #d1d5db;
-      background: #ffffff;
-      color: #4b5563;
-    }
-
     .progress-track {
       height: 10px;
       background: #e5e7eb;
@@ -669,7 +625,7 @@
           <div class="metric-card blue">
             <div class="metric-title">Preço final no Tokto</div>
             <div class="metric-value" id="outPrecoFinal">R$ 423,92</div>
-            <div class="metric-sub" id="outSubPrecoFinal">Vence o online em R$ 1,00</div>
+            <div class="metric-sub" id="outSubPrecoFinal">Vence o Mercado Livre em R$ 1,00</div>
           </div>
 
           <div class="metric-card gray">
@@ -729,17 +685,9 @@
         </div>
       </div>
 
-      <!-- TESTE DA 2ª COMPRA: 1 SUGESTÃO OU ITEM PRÓPRIO -->
+      <!-- TESTE DA 2ª COMPRA: PREENCHIMENTO DO LOJISTA -->
       <div class="optional-test">
-        <div class="optional-test-header">Simular 2ª compra: aceite a sugestão ou inclua o seu próprio item/serviço</div>
-
-        <div class="single-suggestion-box hidden" id="caixaSugestaoUnica">
-          <div class="single-suggestion-text" id="textoSugestaoUnica"></div>
-          <div class="single-suggestion-actions">
-            <button type="button" class="btn-mini" onclick="aceitarSugestaoUnica()">Aceitar sugestão</button>
-            <button type="button" class="btn-mini ghost" onclick="ignorarSugestaoUnica()">Incluir o meu</button>
-          </div>
-        </div>
+        <div class="optional-test-header">Simular 2ª compra: informe o item ou serviço e o lucro líquido da sua loja</div>
 
         <div class="fields-grid" style="align-items:end;">
           <div class="field-group">
@@ -784,7 +732,7 @@
           <div class="progress-fill" id="barraKelly" style="width:0%; background:#cbd5e1;"></div>
         </div>
         <div class="test-feedback" id="textoTesteOpcional">
-          Aceite a sugestão (se houver) ou digite o seu próprio item e o lucro líquido dele para conferir se bate a meta.
+          Digite o item ou serviço da 2ª venda e o lucro líquido dele na sua loja para conferir se bate a meta.
         </div>
       </div>
     </div>
@@ -837,7 +785,6 @@
   <script>
     let modoAtual = "similar";
     let ultimoVereditoTexto = "";
-    let sugestaoAtual = null;
 
     function fmtBRL(valor) {
       const n = Number.isFinite(valor) ? valor : 0;
@@ -856,67 +803,6 @@
       const denom = pConv - alvoKelly;
       if (denom <= 0.001) return null;
       return ((1 - pConv) * esforcoE1) / denom;
-    }
-
-    function extrairUnicaSugestao(data) {
-      const lista = Array.isArray(data?.tambemCompraram)
-        ? data.tambemCompraram
-        : Array.isArray(data?.relacionados)
-          ? data.relacionados
-          : [];
-
-      if (lista.length === 0) return null;
-
-      const primeiro = lista[0];
-      if (typeof primeiro === "string") {
-        const nome = primeiro.trim();
-        return nome ? { titulo: nome, preco: null } : null;
-      }
-
-      if (primeiro && typeof primeiro === "object") {
-        const nome = String(primeiro.titulo || primeiro.nome || primeiro.title || "").trim();
-        if (!nome) return null;
-        const precoNum = typeof primeiro.preco === "number" ? primeiro.preco : parseFloat(primeiro.preco);
-        return {
-          titulo: nome,
-          preco: Number.isFinite(precoNum) && precoNum > 0 ? precoNum : null,
-        };
-      }
-
-      return null;
-    }
-
-    function renderizarSugestaoUnica(item) {
-      sugestaoAtual = item;
-      const box = document.getElementById("caixaSugestaoUnica");
-      const texto = document.getElementById("textoSugestaoUnica");
-
-      if (!item || !item.titulo) {
-        box.classList.add("hidden");
-        texto.innerHTML = "";
-        return;
-      }
-
-      const precoStr = item.preco ? ` (${fmtBRL(item.preco)} no Mercado Livre)` : "";
-      texto.innerHTML = `Sugestão do Mercado Livre: <strong>${item.titulo}</strong>${precoStr}`;
-      box.classList.remove("hidden");
-    }
-
-    function aceitarSugestaoUnica() {
-      if (!sugestaoAtual || !sugestaoAtual.titulo) return;
-      document.getElementById("nomeSegundoItem").value = sugestaoAtual.titulo;
-      document.getElementById("caixaSugestaoUnica").classList.add("hidden");
-      const inputLucro = document.getElementById("lucroSegundo");
-      inputLucro.focus();
-      calcular();
-    }
-
-    function ignorarSugestaoUnica() {
-      document.getElementById("caixaSugestaoUnica").classList.add("hidden");
-      const inputNome = document.getElementById("nomeSegundoItem");
-      inputNome.value = "";
-      inputNome.focus();
-      calcular();
     }
 
     function aoTrocarTipoDesconto() {
@@ -1011,8 +897,6 @@
         if (typeof data.precoMarketplace === "number") {
           document.getElementById("precoMarketplace").value = data.precoMarketplace.toFixed(2);
         }
-
-        renderizarSugestaoUnica(extrairUnicaSugestao(data));
 
         const obs = data.observacao ? ` · ${data.observacao}` : "";
         status.textContent = `Mercado Livre: ${fmtBRL(data.precoMarketplace)} (${data.produtoEncontrado})${obs}${data.cached ? " [cache]" : ""}`;
@@ -1160,7 +1044,7 @@
         barra.style.background = "#cbd5e1";
         txtTeste.innerHTML = nome2oItem
           ? `Você escolheu ${rotulo2oItem} — agora informe o <strong>lucro líquido (L₂)</strong> que ele deixa na sua loja.`
-          : "Aceite a sugestão (se houver) ou digite o seu próprio item e o lucro líquido dele para conferir se bate a meta.";
+          : "Digite o item ou serviço da 2ª venda e o lucro líquido dele na sua loja para conferir se bate a meta.";
       } else if (esforcoE1 <= 0.005) {
         resumoInput.value = "100% lucro adicional";
         barra.style.width = "100%";
