@@ -532,11 +532,11 @@
       <!-- COLUNA ESQUERDA -->
       <div class="card">
         <h2>1. Batalha e Oferta-Isca</h2>
-        <p class="card-desc">Escolha se o item tem concorrente online ou se é autoral/alimentação/serviço sem similar direto</p>
+        <p class="card-desc">Compare com o Mercado Livre ou use o modo sem similar para serviços, comida e combos</p>
 
         <div class="mode-switch" role="tablist">
           <button type="button" class="mode-btn active" id="btnModoSimilar" onclick="setModo('similar')">
-            Tem similar no marketplace
+            Tem similar no Mercado Livre
           </button>
           <button type="button" class="mode-btn" id="btnModoSemSimilar" onclick="setModo('sem-similar')">
             Sem similar (lanches, comida, isca)
@@ -544,7 +544,7 @@
         </div>
 
         <div class="search-box" id="blocoBuscaOnline">
-          <label class="search-label" for="inputBusca">Buscar preço no marketplace via web</label>
+          <label class="search-label" for="inputBusca">Buscar preço no Mercado Livre</label>
           <div class="search-row">
             <input
               type="text"
@@ -553,7 +553,7 @@
               value="Fritadeira Air Fryer Philco 4L Redstone"
             />
             <button type="button" class="btn-primary" id="btnBuscar" onclick="buscarPrecoOnline()">
-              Buscar preço online
+              Buscar no Mercado Livre
             </button>
           </div>
           <div class="search-status" id="statusBusca"></div>
@@ -574,7 +574,7 @@
 
           <div class="field-group" id="grupoPrecoMarketplace">
             <label for="precoMarketplace">
-              <span>Preço no Marketplace</span>
+              <span>Preço no Mercado Livre</span>
               <span class="field-hint">referência online</span>
             </label>
             <div class="input-prefix">
@@ -652,7 +652,7 @@
       <!-- COLUNA DIREITA -->
       <div class="card">
         <h2>2. Esforço Real na 1ª Venda</h2>
-        <p class="card-desc" id="subtituloEsforco">Travado pelo preço da concorrência digital</p>
+        <p class="card-desc" id="subtituloEsforco">Travado pelo preço do Mercado Livre</p>
 
         <div class="quick-verdict-bar">
           <div class="quick-verdict-text" id="resumoRapidoTexto">
@@ -897,8 +897,8 @@
         return;
       }
 
-      const precoStr = item.preco ? ` (${fmtBRL(item.preco)} no anúncio)` : "";
-      texto.innerHTML = `Sugestão da busca: <strong>${item.titulo}</strong>${precoStr}`;
+      const precoStr = item.preco ? ` (${fmtBRL(item.preco)} no Mercado Livre)` : "";
+      texto.innerHTML = `Sugestão do Mercado Livre: <strong>${item.titulo}</strong>${precoStr}`;
       box.classList.remove("hidden");
     }
 
@@ -957,7 +957,7 @@
       document.getElementById("grupoDescontoIsca").classList.toggle("hidden", ehSimilar);
 
       document.getElementById("subtituloEsforco").textContent = ehSimilar
-        ? "Travado pelo preço da concorrência digital"
+        ? "Travado pelo preço do Mercado Livre"
         : "Modo sem similar: foco em atração na 1ª compra e retenção na 2ª";
 
       calcular();
@@ -991,20 +991,20 @@
 
       btn.disabled = true;
       btn.textContent = "Buscando...";
-      status.textContent = "Consultando preços atuais na web...";
+      status.textContent = "Consultando preços atuais no Mercado Livre...";
 
       try {
         const resp = await fetch("/api/buscar-preco", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ produto: termo }),
+          body: JSON.stringify({ produto: termo, marketplace: "mercado-livre" }),
         });
 
         const data = await resp.json();
 
         if (!resp.ok || !data.ok) {
           status.classList.add("error");
-          status.textContent = data.error || data.mensagem || "Não foi possível obter preço online.";
+          status.textContent = data.error || data.mensagem || "Não foi possível obter preço no Mercado Livre.";
           return;
         }
 
@@ -1015,7 +1015,7 @@
         renderizarSugestaoUnica(extrairUnicaSugestao(data));
 
         const obs = data.observacao ? ` · ${data.observacao}` : "";
-        status.textContent = `Encontrado: ${fmtBRL(data.precoMarketplace)} (${data.produtoEncontrado})${obs}${data.cached ? " [cache]" : ""}`;
+        status.textContent = `Mercado Livre: ${fmtBRL(data.precoMarketplace)} (${data.produtoEncontrado})${obs}${data.cached ? " [cache]" : ""}`;
 
         if (Array.isArray(data.fontes) && data.fontes.length > 0) {
           fontesEl.innerHTML = data.fontes
@@ -1030,7 +1030,7 @@
         status.textContent = "Erro de rede ao consultar /api/buscar-preco.";
       } finally {
         btn.disabled = false;
-        btn.textContent = "Buscar preço online";
+        btn.textContent = "Buscar no Mercado Livre";
       }
     }
 
@@ -1094,7 +1094,7 @@
       document.getElementById("outPrecoFinal").textContent = fmtBRL(precoFinalTokto);
       document.getElementById("outSubPrecoFinal").textContent =
         modoAtual === "similar"
-          ? `Vence o online em ${fmtBRL(vantagem)}`
+          ? `Vence o Mercado Livre em ${fmtBRL(vantagem)}`
           : `Desconto-isca de ${fmtBRL(esforcoE1)} (${descEfetivoPct.toFixed(1).replace(".", ",")}%)`;
 
       document.getElementById("outPrecoLiquido").textContent = fmtBRL(precoLiquidoLoja);
