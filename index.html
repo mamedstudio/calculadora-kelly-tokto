@@ -5,663 +5,665 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Tokto · Combate ao Marketplace + Critério de Kelly</title>
   <style>
-:root {
-  --bg: #f3f5f7;
-  --card: #ffffff;
-  --surface: #f8fafc;
-  --surface-strong: #f1f5f9;
-
-  --text: #18212f;
-  --muted: #647184;
-  --muted-2: #8793a4;
-
-  --border: #e1e7ef;
-  --border-strong: #cbd6e2;
-
-  --primary: #315f8f;
-  --primary-hover: #254b72;
-  --soft-blue: #eef5fb;
-
-  --soft-green: #edf8f3;
-  --green-text: #17724f;
-
-  --soft-amber: #fff7e8;
-  --amber-text: #9a6418;
-
-  --soft-red: #fff1f1;
-  --red-text: #b44747;
-
-  --soft-gray: #eef2f6;
-
-  --radius-sm: 10px;
-  --radius-md: 14px;
-  --radius-lg: 18px;
-
-  --shadow-sm: 0 4px 14px rgba(22, 38, 57, 0.04);
-  --shadow-md: 0 12px 32px rgba(22, 38, 57, 0.07);
-}
-
-* {
-  box-sizing: border-box;
-}
-
-html {
-  background: var(--bg);
-}
-
-body {
-  margin: 0;
-  min-width: 320px;
-  background:
-    radial-gradient(circle at top left, rgba(49, 95, 143, 0.08), transparent 32rem),
-    var(--bg);
-  color: var(--text);
-  font-family:
-    Inter,
-    ui-sans-serif,
-    system-ui,
-    -apple-system,
-    BlinkMacSystemFont,
-    "Segoe UI",
-    Roboto,
-    Helvetica,
-    Arial,
-    sans-serif;
-  line-height: 1.5;
-  -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
-}
-
-.container {
-  width: min(1180px, 100%);
-  margin: 0 auto;
-  padding: clamp(22px, 4vw, 42px) 20px 64px;
-}
-
-.badge {
-  display: inline-flex;
-  align-items: center;
-  width: fit-content;
-  margin-bottom: 22px;
-  padding: 7px 12px;
-  border: 1px solid #cbdceb;
-  border-radius: 999px;
-  background: rgba(238, 245, 251, 0.9);
-  color: var(--primary);
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.075em;
-  text-transform: uppercase;
-}
-
-.grid-main {
-  display: grid;
-  grid-template-columns: minmax(0, 1.06fr) minmax(360px, 0.94fr);
-  gap: 20px;
-  align-items: start;
-}
-
-.card {
-  margin-bottom: 20px;
-  padding: clamp(18px, 2.2vw, 24px);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  background: rgba(255, 255, 255, 0.96);
-  box-shadow: var(--shadow-sm);
-}
-
-.card h2 {
-  margin: 0 0 6px;
-  color: var(--text);
-  font-size: clamp(18px, 2vw, 21px);
-  font-weight: 780;
-  letter-spacing: -0.025em;
-  line-height: 1.2;
-}
-
-.card-desc {
-  margin: 0 0 20px;
-  color: var(--muted);
-  font-size: 13.5px;
-}
-
-.mode-switch {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 6px;
-  margin-bottom: 18px;
-  padding: 5px;
-  border: 1px solid var(--border);
-  border-radius: 13px;
-  background: var(--surface-strong);
-}
-
-.mode-btn {
-  min-height: 42px;
-  border: 0;
-  border-radius: 10px;
-  background: transparent;
-  color: var(--muted);
-  font: inherit;
-  font-size: 13px;
-  font-weight: 750;
-  cursor: pointer;
-  transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
-}
-
-.mode-btn:hover {
-  color: var(--text);
-}
-
-.mode-btn.active {
-  background: var(--card);
-  color: var(--primary);
-  box-shadow: 0 3px 10px rgba(22, 38, 57, 0.08);
-}
-
-.search-box,
-.optional-test {
-  margin-bottom: 18px;
-  padding: 16px;
-  border: 1px solid #d7e4ef;
-  border-radius: var(--radius-md);
-  background: var(--surface);
-}
-
-.search-label,
-.optional-test-header {
-  display: block;
-  margin-bottom: 10px;
-  color: #2d3948;
-  font-size: 13px;
-  font-weight: 800;
-}
-
-.search-row {
-  display: flex;
-  gap: 10px;
-}
-
-input[type="text"],
-input[type="number"],
-select {
-  width: 100%;
-  min-height: 42px;
-  padding: 10px 12px;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-sm);
-  background: #ffffff;
-  color: var(--text);
-  font: inherit;
-  font-size: 14px;
-  transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
-}
-
-input::placeholder {
-  color: #9aa6b5;
-}
-
-input:focus,
-select:focus,
-button:focus-visible {
-  outline: none;
-  border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(49, 95, 143, 0.18);
-}
-
-.btn-primary,
-.btn-secondary {
-  min-height: 42px;
-  border-radius: var(--radius-sm);
-  font: inherit;
-  font-size: 13px;
-  font-weight: 800;
-  cursor: pointer;
-  transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.16s ease;
-}
-
-.btn-primary {
-  padding: 0 18px;
-  border: 0;
-  background: var(--primary);
-  color: #ffffff;
-  white-space: nowrap;
-}
-
-.btn-primary:hover {
-  background: var(--primary-hover);
-}
-
-.btn-primary:active,
-.btn-secondary:active,
-.mode-btn:active {
-  transform: translateY(1px);
-}
-
-.btn-primary:disabled {
-  opacity: 0.65;
-  cursor: not-allowed;
-}
-
-.btn-secondary {
-  padding: 0 14px;
-  border: 1px solid #b8cede;
-  background: #ffffff;
-  color: var(--primary);
-  white-space: nowrap;
-}
-
-.btn-secondary:hover {
-  background: #f7fbff;
-  border-color: #9ebad3;
-}
-
-.search-status {
-  display: none;
-  margin-top: 12px;
-  color: var(--green-text);
-  font-size: 13px;
-}
-
-.search-status.error {
-  color: var(--red-text);
-}
-
-.fontes-list {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  margin-top: 10px;
-  font-size: 12.5px;
-}
-
-.fontes-list a {
-  color: var(--primary);
-  text-decoration: none;
-  overflow-wrap: anywhere;
-}
-
-.fontes-list a:hover {
-  text-decoration: underline;
-}
-
-.fields-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 14px;
-}
-
-.field-group label {
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 6px;
-  color: #2f3a49;
-  font-size: 12.5px;
-  font-weight: 750;
-}
-
-.field-hint {
-  color: var(--muted-2);
-  font-size: 11.5px;
-  font-weight: 500;
-  text-align: right;
-}
-
-.input-prefix {
-  display: flex;
-  align-items: stretch;
-  overflow: hidden;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-sm);
-  background: #ffffff;
-  transition: border-color 0.16s ease, box-shadow 0.16s ease;
-}
-
-.input-prefix:focus-within {
-  border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(49, 95, 143, 0.18);
-}
-
-.input-prefix span {
-  display: flex;
-  align-items: center;
-  min-height: 40px;
-  padding: 0 10px;
-  border-right: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 800;
-  white-space: nowrap;
-}
-
-.input-prefix input {
-  min-height: 40px;
-  border: 0;
-  border-radius: 0;
-  box-shadow: none;
-}
-
-.input-prefix input:focus,
-.input-prefix select:focus {
-  box-shadow: none;
-}
-
-.input-unit-select {
-  width: auto;
-  min-width: 62px;
-  height: 40px;
-  padding: 0 10px;
-  border: 0;
-  border-left: 1px solid var(--border);
-  border-radius: 0;
-  background: var(--surface);
-  color: var(--text);
-  font-size: 12px;
-  font-weight: 800;
-  cursor: pointer;
-}
-
-.quick-verdict-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-  margin-bottom: 16px;
-  padding: 14px 16px;
-  border: 1px solid #caddeb;
-  border-radius: var(--radius-md);
-  background: var(--soft-blue);
-}
-
-.quick-verdict-text {
-  color: #274d75;
-  font-size: 13.5px;
-}
-
-.quick-verdict-text strong {
-  color: var(--text);
-}
-
-.verdict-box {
-  display: none;
-  margin-bottom: 16px;
-  padding: 14px 16px;
-  border: 1px solid #b9e4cf;
-  border-radius: 12px;
-  background: var(--soft-green);
-  color: #15583f;
-  font-size: 13.5px;
-}
-
-.metrics-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-}
-
-.metric-card {
-  min-width: 0;
-  padding: 15px;
-  border: 1px solid var(--border);
-  border-radius: 13px;
-  background: var(--surface);
-}
-
-.metric-card.blue {
-  border-color: #c9dceb;
-  background: var(--soft-blue);
-}
-
-.metric-card.gray {
-  background: #f8fafc;
-}
-
-.metric-card.amber {
-  border-color: #efd59c;
-  background: var(--soft-amber);
-}
-
-.metric-card.green {
-  border-color: #b9e4cf;
-  background: var(--soft-green);
-}
-
-.metric-title {
-  margin-bottom: 5px;
-  color: var(--muted);
-  font-size: 11.5px;
-  font-weight: 800;
-  line-height: 1.35;
-}
-
-.metric-value {
-  color: var(--text);
-  font-size: clamp(1.35rem, 2.8vw, 1.75rem);
-  font-weight: 850;
-  letter-spacing: -0.035em;
-  line-height: 1.18;
-  overflow-wrap: anywhere;
-}
-
-.metric-card.blue .metric-value {
-  color: var(--primary);
-}
-
-.metric-card.amber .metric-value {
-  color: var(--amber-text);
-}
-
-.metric-card.green .metric-value {
-  color: var(--green-text);
-}
-
-.metric-sub {
-  margin-top: 5px;
-  color: var(--muted);
-  font-size: 12px;
-  line-height: 1.35;
-}
-
-.thermo-header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-  flex-wrap: wrap;
-  margin-bottom: 14px;
-}
-
-.thermo-header .card-desc {
-  margin-bottom: 0;
-}
-
-.pill {
-  flex-shrink: 0;
-  padding: 6px 10px;
-  border-radius: 999px;
-  background: var(--soft-green);
-  color: var(--green-text);
-  font-size: 11.5px;
-  font-weight: 800;
-  white-space: nowrap;
-}
-
-.pill.warn {
-  background: var(--soft-amber);
-  color: var(--amber-text);
-}
-
-.team-callout {
-  margin-bottom: 16px;
-  padding: 15px 16px;
-  border: 1px solid #caddeb;
-  border-left: 3px solid var(--primary);
-  border-radius: var(--radius-md);
-  background: var(--soft-blue);
-  color: #274d75;
-  font-size: 13.8px;
-}
-
-.team-callout strong {
-  color: var(--text);
-}
-
-.optional-test {
-  margin-top: 16px;
-  margin-bottom: 0;
-  border-color: var(--border);
-  background: var(--surface);
-}
-
-.progress-track {
-  height: 9px;
-  margin: 14px 0 8px;
-  overflow: hidden;
-  border-radius: 999px;
-  background: #e4e9ef;
-}
-
-.progress-fill {
-  height: 100%;
-  width: 0;
-  background: var(--green-text);
-  transition: width 0.2s ease, background 0.2s ease;
-}
-
-.test-feedback {
-  color: #344252;
-  font-size: 13.3px;
-  line-height: 1.45;
-}
-
-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 13.5px;
-}
-
-th,
-td {
-  padding: 11px 8px;
-  border-bottom: 1px solid var(--border);
-  text-align: left;
-  vertical-align: middle;
-}
-
-th {
-  color: var(--muted);
-  font-size: 11.5px;
-  font-weight: 800;
-}
-
-tr.highlight {
-  background: var(--soft-blue);
-  font-weight: 800;
-}
-
-.hidden {
-  display: none !important;
-}
-
-/* Responsividade sem alterar estrutura */
-@media (max-width: 980px) {
-  .grid-main {
-    grid-template-columns: 1fr;
-  }
-}
-
-@media (max-width: 760px) {
-  .container {
-    padding-inline: 14px;
-  }
-
-  .card {
-    border-radius: 15px;
-  }
-
-  .fields-grid,
-  .metrics-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .card .metrics-grid[style*="repeat(3"] {
-    grid-template-columns: 1fr !important;
-  }
-
-  .quick-verdict-bar {
-    align-items: stretch;
-  }
-
-  .quick-verdict-bar .btn-secondary {
-    width: 100%;
-    white-space: normal;
-  }
-
-  .thermo-header {
-    gap: 10px;
-  }
-
-  .pill {
-    white-space: normal;
-  }
-
-  table {
-    display: block;
-    overflow-x: auto;
-    white-space: nowrap;
-    -webkit-overflow-scrolling: touch;
-  }
-
-  thead,
-  tbody,
-  tr {
-    width: 100%;
-  }
-}
-
-@media (max-width: 600px) {
-  .mode-switch {
-    grid-template-columns: 1fr;
-  }
-
-  .search-row {
-    flex-direction: column;
-  }
-
-  .btn-primary {
-    width: 100%;
-  }
-
-  .field-group label {
-    flex-direction: column;
-    gap: 2px;
-  }
-
-  .field-hint {
-    text-align: left;
-  }
-
-  .input-prefix {
-    width: 100%;
-  }
-
-  .badge {
-    font-size: 10px;
-    line-height: 1.3;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    transition: none !important;
-    scroll-behavior: auto !important;
-  }
-}
+    :root {
+      --bg: #f3f5f7;
+      --card: #ffffff;
+      --surface: #f8fafc;
+      --surface-strong: #f1f5f9;
+      --text: #18212f;
+      --muted: #647184;
+      --muted-2: #8793a4;
+      --border: #e1e7ef;
+      --border-strong: #cbd6e2;
+      --primary: #315f8f;
+      --primary-hover: #254b72;
+      --soft-blue: #eef5fb;
+      --soft-green: #edf8f3;
+      --green-text: #17724f;
+      --soft-amber: #fff7e8;
+      --amber-text: #9a6418;
+      --soft-red: #fff1f1;
+      --red-text: #b44747;
+      --soft-gray: #eef2f6;
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 18px;
+      --shadow-sm: 0 4px 14px rgba(22, 38, 57, 0.04);
+      --shadow-md: 0 12px 32px rgba(22, 38, 57, 0.07);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      background: var(--bg);
+    }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      background:
+        radial-gradient(circle at top left, rgba(49, 95, 143, 0.08), transparent 32rem),
+        var(--bg);
+      color: var(--text);
+      font-family:
+        Inter,
+        ui-sans-serif,
+        system-ui,
+        -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        Roboto,
+        Helvetica,
+        Arial,
+        sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    .container {
+      width: min(1180px, 100%);
+      margin: 0 auto;
+      padding: clamp(22px, 4vw, 42px) 20px 64px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      width: fit-content;
+      margin-bottom: 22px;
+      padding: 7px 12px;
+      border: 1px solid #cbdceb;
+      border-radius: 999px;
+      background: rgba(238, 245, 251, 0.9);
+      color: var(--primary);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.075em;
+      text-transform: uppercase;
+    }
+
+    .grid-main {
+      display: grid;
+      grid-template-columns: minmax(0, 1.06fr) minmax(360px, 0.94fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .card {
+      margin-bottom: 20px;
+      padding: clamp(18px, 2.2vw, 24px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      background: rgba(255, 255, 255, 0.96);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card h2 {
+      margin: 0 0 6px;
+      color: var(--text);
+      font-size: clamp(18px, 2vw, 21px);
+      font-weight: 780;
+      letter-spacing: -0.025em;
+      line-height: 1.2;
+    }
+
+    .card-desc {
+      margin: 0 0 20px;
+      color: var(--muted);
+      font-size: 13.5px;
+    }
+
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 18px;
+      padding: 5px;
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      background: var(--surface-strong);
+    }
+
+    .mode-btn {
+      min-height: 42px;
+      border: 0;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--muted);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 750;
+      cursor: pointer;
+      transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .mode-btn:hover {
+      color: var(--text);
+    }
+
+    .mode-btn.active {
+      background: var(--card);
+      color: var(--primary);
+      box-shadow: 0 3px 10px rgba(22, 38, 57, 0.08);
+    }
+
+    .search-box,
+    .optional-test {
+      margin-bottom: 18px;
+      padding: 16px;
+      border: 1px solid #d7e4ef;
+      border-radius: var(--radius-md);
+      background: var(--surface);
+    }
+
+    .search-label,
+    .optional-test-header {
+      display: block;
+      margin-bottom: 10px;
+      color: #2d3948;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .search-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select {
+      width: 100%;
+      min-height: 42px;
+      padding: 10px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: #ffffff;
+      color: var(--text);
+      font: inherit;
+      font-size: 14px;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+    }
+
+    input::placeholder {
+      color: #9aa6b5;
+    }
+
+    input:focus,
+    select:focus,
+    button:focus-visible {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(49, 95, 143, 0.18);
+    }
+
+    .btn-primary,
+    .btn-secondary {
+      min-height: 42px;
+      border-radius: var(--radius-sm);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.16s ease;
+    }
+
+    .btn-primary {
+      padding: 0 18px;
+      border: 0;
+      background: var(--primary);
+      color: #ffffff;
+      white-space: nowrap;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-primary:active,
+    .btn-secondary:active,
+    .mode-btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      padding: 0 14px;
+      border: 1px solid #b8cede;
+      background: #ffffff;
+      color: var(--primary);
+      white-space: nowrap;
+    }
+
+    .btn-secondary:hover {
+      background: #f7fbff;
+      border-color: #9ebad3;
+    }
+
+    .search-status {
+      display: none;
+      margin-top: 12px;
+      color: var(--green-text);
+      font-size: 13px;
+    }
+
+    .search-status.error {
+      color: var(--red-text);
+    }
+
+    .fontes-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-top: 10px;
+      font-size: 12.5px;
+    }
+
+    .fontes-list a {
+      color: var(--primary);
+      text-decoration: none;
+      overflow-wrap: anywhere;
+    }
+
+    .fontes-list a:hover {
+      text-decoration: underline;
+    }
+
+    .fields-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .field-group label {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 6px;
+      color: #2f3a49;
+      font-size: 12.5px;
+      font-weight: 750;
+    }
+
+    .field-hint {
+      color: var(--muted-2);
+      font-size: 11.5px;
+      font-weight: 500;
+      text-align: right;
+    }
+
+    .input-prefix {
+      display: flex;
+      align-items: stretch;
+      overflow: hidden;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: #ffffff;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .input-prefix:focus-within {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(49, 95, 143, 0.18);
+    }
+
+    .input-prefix span {
+      display: flex;
+      align-items: center;
+      min-height: 40px;
+      padding: 0 10px;
+      border-right: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .input-prefix input {
+      min-height: 40px;
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+    }
+
+    .input-prefix input:focus,
+    .input-prefix select:focus {
+      box-shadow: none;
+    }
+
+    .input-unit-select {
+      width: auto;
+      min-width: 62px;
+      height: 40px;
+      padding: 0 10px;
+      border: 0;
+      border-left: 1px solid var(--border);
+      border-radius: 0;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .quick-verdict-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+      padding: 14px 16px;
+      border: 1px solid #caddeb;
+      border-radius: var(--radius-md);
+      background: var(--soft-blue);
+    }
+
+    .quick-verdict-text {
+      color: #274d75;
+      font-size: 13.5px;
+    }
+
+    .quick-verdict-text strong {
+      color: var(--text);
+    }
+
+    .verdict-box {
+      display: none;
+      margin-bottom: 16px;
+      padding: 14px 16px;
+      border: 1px solid #b9e4cf;
+      border-radius: 12px;
+      background: var(--soft-green);
+      color: #15583f;
+      font-size: 13.5px;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .metric-card {
+      min-width: 0;
+      padding: 15px;
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      background: var(--surface);
+    }
+
+    .metric-card.blue {
+      border-color: #c9dceb;
+      background: var(--soft-blue);
+    }
+
+    .metric-card.gray {
+      background: #f8fafc;
+    }
+
+    .metric-card.amber {
+      border-color: #efd59c;
+      background: var(--soft-amber);
+    }
+
+    .metric-card.green {
+      border-color: #b9e4cf;
+      background: var(--soft-green);
+    }
+
+    .metric-title {
+      margin-bottom: 5px;
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 800;
+      line-height: 1.35;
+    }
+
+    .metric-value {
+      color: var(--text);
+      font-size: clamp(1.35rem, 2.8vw, 1.75rem);
+      font-weight: 850;
+      letter-spacing: -0.035em;
+      line-height: 1.18;
+      overflow-wrap: anywhere;
+    }
+
+    .metric-card.blue .metric-value {
+      color: var(--primary);
+    }
+
+    .metric-card.amber .metric-value {
+      color: var(--amber-text);
+    }
+
+    .metric-card.green .metric-value {
+      color: var(--green-text);
+    }
+
+    .metric-sub {
+      margin-top: 5px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .thermo-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .thermo-header .card-desc {
+      margin-bottom: 0;
+    }
+
+    .pill {
+      flex-shrink: 0;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: var(--soft-green);
+      color: var(--green-text);
+      font-size: 11.5px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .pill.warn {
+      background: var(--soft-amber);
+      color: var(--amber-text);
+    }
+
+    .team-callout {
+      margin-bottom: 16px;
+      padding: 15px 16px;
+      border: 1px solid #caddeb;
+      border-left: 3px solid var(--primary);
+      border-radius: var(--radius-md);
+      background: var(--soft-blue);
+      color: #274d75;
+      font-size: 13.8px;
+    }
+
+    .team-callout strong {
+      color: var(--text);
+    }
+
+    .team-callout.green {
+      border-left-color: var(--green-text);
+      background: var(--soft-green);
+      color: #15583f;
+    }
+
+    .team-callout.amber {
+      border-left-color: var(--amber-text);
+      background: var(--soft-amber);
+      color: var(--amber-text);
+    }
+
+    .optional-test {
+      margin-top: 16px;
+      margin-bottom: 0;
+      border-color: var(--border);
+      background: var(--surface);
+    }
+
+    .progress-track {
+      height: 9px;
+      margin: 14px 0 8px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: #e4e9ef;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0;
+      background: var(--green-text);
+      transition: width 0.2s ease, background 0.2s ease;
+    }
+
+    .test-feedback {
+      color: #344252;
+      font-size: 13.3px;
+      line-height: 1.45;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+
+    th,
+    td {
+      padding: 11px 8px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    th {
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 800;
+    }
+
+    tr.highlight {
+      background: var(--soft-blue);
+      font-weight: 800;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 980px) {
+      .grid-main {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .container {
+        padding-inline: 14px;
+      }
+
+      .card {
+        border-radius: 15px;
+      }
+
+      .fields-grid,
+      .metrics-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .card .metrics-grid[style*="repeat(3"] {
+        grid-template-columns: 1fr !important;
+      }
+
+      .quick-verdict-bar {
+        align-items: stretch;
+      }
+
+      .quick-verdict-bar .btn-secondary {
+        width: 100%;
+        white-space: normal;
+      }
+
+      .thermo-header {
+        gap: 10px;
+      }
+
+      .pill {
+        white-space: normal;
+      }
+
+      table {
+        display: block;
+        overflow-x: auto;
+        white-space: nowrap;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      thead,
+      tbody,
+      tr {
+        width: 100%;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .mode-switch {
+        grid-template-columns: 1fr;
+      }
+
+      .search-row {
+        flex-direction: column;
+      }
+
+      .btn-primary {
+        width: 100%;
+      }
+
+      .field-group label {
+        flex-direction: column;
+        gap: 2px;
+      }
+
+      .field-hint {
+        text-align: left;
+      }
+
+      .input-prefix {
+        width: 100%;
+      }
+
+      .badge {
+        font-size: 10px;
+        line-height: 1.3;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        transition: none !important;
+        scroll-behavior: auto !important;
+      }
+    }
   </style>
 </head>
 <body>
@@ -825,51 +827,49 @@ tr.highlight {
           </div>
 
           <div class="metric-card green">
-            <div class="metric-title">Meta mínima na 2ª venda (L₂)</div>
+            <div class="metric-title">Referência p/ diluir o CAC (L₂)</div>
             <div class="metric-value" id="outMetaSegunda">R$ 0,00</div>
-            <div class="metric-sub" id="outSubMetaSegunda">p/ empatar c/ 30,0% de recompra</div>
+            <div class="metric-sub" id="outSubMetaSegunda">p/ saldo R$ 0 c/ 30,0% de recompra</div>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- SEÇÃO 3: META PRONTA PARA O BALCÃO -->
+    <!-- SEÇÃO 3 -->
     <div class="card">
       <div class="thermo-header">
         <div>
-          <h2>3. Régua de segurança para recuperar o esforço (Guia de Kelly para o Balcão)</h2>
+          <h2>3. Como a sua equipe dilui o custo de trazer esse cliente (Guia de Kelly)</h2>
           <p class="card-desc" style="margin-bottom:0;">
-            A segunda venda <strong>não é</strong> obrigação imediata · ela mostra <strong>o quanto</strong> da ação pode voltar em margem
+            Não é cobrança no balcão — é um termômetro de como o bom atendimento e a 2ª compra reduzem o CAC
           </p>
         </div>
-        <span class="pill" id="pillKelly">• Pronto para o balcão</span>
+        <span class="pill" id="pillKelly">• Termômetro de retorno</span>
       </div>
 
-      <div class="team-callout" id="fraseEquipe">
-        "Gente, neste lote, o esforço da primeira venda é controlado. A segunda venda ajuda a recuperar a margem, mas o principal é saber antecipadamente qual é o limite de investimento da ação."
-      </div>
+      <div class="team-callout green" id="calloutEmpateFinanceiro"></div>
+      <div class="team-callout" id="fraseEquipe"></div>
 
-      <div class="metrics-grid" style="grid-template-columns: repeat(3, 1fr);">
+      <div class="metrics-grid" style="grid-template-columns:repeat(3,1fr);">
         <div class="metric-card amber">
-          <div class="metric-title">Esforço travado na isca (E₁)</div>
+          <div class="metric-title">Custo de aquisição na isca (E₁)</div>
           <div class="metric-value" id="outEsforcoTermometro">R$ 0,00</div>
-          <div class="metric-sub">desconto investido na 1ª venda</div>
+          <div class="metric-sub">investimento na 1ª venda para atrair</div>
         </div>
 
         <div class="metric-card gray">
-          <div class="metric-title">Alvo p/ EMPATAR (0% Kelly)</div>
+          <div class="metric-title">Ponto de diluição do CAC (f* = 0)</div>
           <div class="metric-value" id="outAlvoEmpate">R$ 0,00</div>
-          <div class="metric-sub" id="outSubAlvoEmpate">lucro líquido na 2ª venda</div>
+          <div class="metric-sub">lucro que zera a fração de Kelly (saldo pode ser negativo)</div>
         </div>
 
         <div class="metric-card green">
-          <div class="metric-title">Alvo c/ FOLGA (20% Kelly)</div>
+          <div class="metric-title">Zona de lucro confortável (20% Kelly)</div>
           <div class="metric-value" id="outAlvoFolga">R$ 0,00</div>
-          <div class="metric-sub" id="outSubAlvoFolga">lucro líquido ideal na 2ª venda</div>
+          <div class="metric-sub" id="outSubAlvoFolga">folga de margem na 2ª compra</div>
         </div>
       </div>
 
-      <!-- TESTE DA 2ª COMPRA: PREENCHIMENTO DO LOJISTA -->
       <div class="optional-test">
         <div class="optional-test-header">Simular 2ª compra: informe o item ou serviço e o lucro líquido da sua loja</div>
 
@@ -880,12 +880,7 @@ tr.highlight {
               <span class="field-hint">opcional</span>
             </label>
             <div class="input-prefix">
-              <input
-                type="text"
-                id="nomeSegundoItem"
-                placeholder="Ex.: Lavagem completa ou item da loja"
-                oninput="calcular()"
-              />
+              <input type="text" id="nomeSegundoItem" placeholder="Ex.: Lavagem completa ou item da loja" oninput="calcular()" />
             </div>
           </div>
 
@@ -916,7 +911,7 @@ tr.highlight {
           <div class="progress-fill" id="barraKelly" style="width:0%; background:#cbd5e1;"></div>
         </div>
         <div class="test-feedback" id="textoTesteOpcional">
-          Digite o item ou serviço da 2ª venda e o lucro líquido dele na sua loja para conferir se bate a meta.
+          Digite o item ou serviço da 2ª venda e o lucro líquido dele na sua loja para ver como isso dilui o CAC.
         </div>
       </div>
     </div>
@@ -926,7 +921,7 @@ tr.highlight {
       <h2>4. Risco controlado no lote promocional</h2>
       <p class="card-desc">A ação fica limitada a poucos produtos. Mesmo sem segunda venda, o esforço máximo é conhecido antes de começar.</p>
 
-      <div class="metrics-grid" style="grid-template-columns: repeat(3, 1fr); margin-bottom:0;">
+      <div class="metrics-grid" style="grid-template-columns:repeat(3,1fr); margin-bottom:0;">
         <div class="metric-card gray">
           <div class="metric-title">Esforço total no lote (se 0 levarem o 2º)</div>
           <div class="metric-value" id="outEsforcoLote">R$ 0,00</div>
@@ -947,18 +942,19 @@ tr.highlight {
       </div>
     </div>
 
-    <!-- TABELA DE METAS -->
+    <!-- TABELA -->
     <div class="card">
-      <h2>Tabela de Metas: qual lucro a 2ª venda precisa ter?</h2>
-      <p class="card-desc">Quanto maior a % de clientes que levam o 2º item, menor o esforço exigido em cada venda</p>
+      <h2>Tabela de Referência: quanto a 2ª venda ajuda a diluir o CAC?</h2>
+      <p class="card-desc">Quanto maior a % de clientes que levam o 2º item, menor o esforço exigido por compra</p>
 
       <table>
         <thead>
           <tr>
             <th>Recompra / 2ª venda (p)</th>
-            <th>Lucro p/ EMPATAR (0% Kelly)</th>
-            <th>Lucro c/ FOLGA (20% Kelly)</th>
-            <th>Lucro se testar 50% Kelly</th>
+            <th>Empatar (saldo R$ 0)</th>
+            <th>Diluição do CAC (f* = 0)</th>
+            <th>Zona confortável (20% Kelly)</th>
+            <th>Teste 50% Kelly</th>
           </tr>
         </thead>
         <tbody id="corpoTabelaMetas"></tbody>
@@ -981,12 +977,25 @@ tr.highlight {
       return `${sinal}${Math.abs(n).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}`;
     }
 
+    /*
+      Fórmula ÚNICA de Kelly para qualquer alvo f*:
+      L2 = ((1 - p) * E1) / (p - f*)
+      - f* = 0 -> ponto de diluição do CAC (jogo justo em Kelly)
+      - f* = 20% -> zona de lucro confortável
+      - f* = 50% -> folga maior em Kelly
+      Retorna null quando p <= f*.
+    */
     function calcAlvoL2Kelly(esforcoE1, pConv, alvoKelly) {
       if (esforcoE1 <= 0) return 0;
-      if (alvoKelly <= 0) return esforcoE1 / pConv;
       const denom = pConv - alvoKelly;
       if (denom <= 0.001) return null;
       return ((1 - pConv) * esforcoE1) / denom;
+    }
+
+    /* Empate FINANCEIRO (saldo médio = R$ 0): p * L2 = E1 -> L2 = E1 / p */
+    function calcEmpateFinanceiro(esforcoE1, pConv) {
+      if (esforcoE1 <= 0) return 0;
+      return esforcoE1 / pConv;
     }
 
     function aoTrocarTipoDesconto() {
@@ -1047,8 +1056,8 @@ tr.highlight {
       const btn = document.getElementById("btnBuscar");
       const status = document.getElementById("statusBusca");
       const fontesEl = document.getElementById("listaFontes");
-
       const termo = String(input.value || "").trim();
+
       status.style.display = "block";
       status.classList.remove("error");
       fontesEl.innerHTML = "";
@@ -1087,7 +1096,7 @@ tr.highlight {
 
         if (Array.isArray(data.fontes) && data.fontes.length > 0) {
           fontesEl.innerHTML = data.fontes
-            .filter((f) => f.url)
+            .filter((f) => f && f.url)
             .map((f) => `<a href="${f.url}" target="_blank" rel="noopener noreferrer">${f.titulo || f.url}</a>`)
             .join("");
         }
@@ -1156,7 +1165,8 @@ tr.highlight {
       }
 
       const valorTaxaTokto = Math.max(0, precoFinalTokto - precoLiquidoLoja);
-      const alvoEmpate = calcAlvoL2Kelly(esforcoE1, pConv, 0);
+      const empateFinanceiro = calcEmpateFinanceiro(esforcoE1, pConv);
+      const alvoKelly0 = calcAlvoL2Kelly(esforcoE1, pConv, 0);
       const alvoFolga20 = calcAlvoL2Kelly(esforcoE1, pConv, 0.20);
 
       document.getElementById("outPrecoFinal").textContent = fmtBRL(precoFinalTokto);
@@ -1173,9 +1183,9 @@ tr.highlight {
       document.getElementById("outSubEsforco").textContent =
         `${descEfetivoPct.toFixed(1).replace(".", ",")}% sobre o preço de balcão`;
 
-      document.getElementById("outMetaSegunda").textContent = fmtBRL(alvoEmpate);
+      document.getElementById("outMetaSegunda").textContent = fmtBRL(empateFinanceiro);
       document.getElementById("outSubMetaSegunda").textContent =
-        `p/ empatar c/ ${convPct.toFixed(1).replace(".", ",")}% de recompra`;
+        `p/ saldo R$ 0 c/ ${convPct.toFixed(1).replace(".", ",")}% de recompra`;
 
       document.getElementById("resumoRapidoTexto").innerHTML =
         `Venda no Tokto: <strong>${fmtBRL(precoFinalTokto)}</strong> · Você recebe líquido: <strong>${fmtBRL(precoLiquidoLoja)}</strong>`;
@@ -1185,7 +1195,7 @@ tr.highlight {
         `<strong>Você recebe líquido:</strong> ${fmtBRL(precoLiquidoLoja)} ` +
         `(após ${fmtBRL(valorTaxaTokto)} da taxa do Tokto). ` +
         (esforcoE1 > 0
-          ? `O esforço na 1ª venda é de <strong>${fmtBRL(esforcoE1)}</strong> e exige pelo menos <strong>${fmtBRL(alvoEmpate)}</strong> de lucro líquido na 2ª venda.`
+          ? `O esforço inicial para atrair o cliente é de <strong>${fmtBRL(esforcoE1)}</strong>; com ${convPct.toFixed(0)}% de recompra, a 2ª venda precisaria deixar cerca de <strong>${fmtBRL(empateFinanceiro)}</strong> de lucro líquido para zerar o saldo médio.`
           : `Sem desconto extra necessário na 1ª venda para o patamar atual.`);
 
       const boxVeredito = document.getElementById("vereditoDetalhado");
@@ -1193,10 +1203,27 @@ tr.highlight {
         boxVeredito.innerHTML = ultimoVereditoTexto;
       }
 
+      const callout = document.getElementById("calloutEmpateFinanceiro");
+      if (esforcoE1 <= 0.005) {
+        callout.innerHTML =
+          `Sem esforço extra na 1ª venda: o custo de aquisição na isca é zero e <strong>qualquer 2ª venda já entra como lucro líquido adicional</strong>.`;
+      } else {
+        const avisoMenor =
+          alvoKelly0 !== null && alvoKelly0 < empateFinanceiro
+            ? ` · <em>Nota: quando a recompra é baixa (p &lt; 50%), o ponto de diluição do CAC em Kelly pode ficar abaixo do empate financeiro, pois f* mede proporção/qualidade do item, não saldo em reais.</em>`
+            : "";
+        callout.innerHTML =
+          `<strong>Leitura de diluição do CAC:</strong> trazer o cliente custa <strong>${fmtBRL(esforcoE1)}</strong> na 1ª venda. ` +
+          `Quanto melhor a equipe atende e apresenta um 2º item com margem, mais esse custo cai (o empate financeiro médio fica em <strong>${fmtBRL(empateFinanceiro)}</strong>).${avisoMenor}`;
+      }
+
       document.getElementById("outEsforcoTermometro").textContent = fmtBRL(esforcoE1);
-      document.getElementById("outAlvoEmpate").textContent = fmtBRL(alvoEmpate);
-      document.getElementById("outAlvoFolga").textContent =
-        alvoFolga20 === null ? "Exige >20% p" : fmtBRL(alvoFolga20);
+      document.getElementById("outAlvoEmpate").textContent = alvoKelly0 === null ? "—" : fmtBRL(alvoKelly0);
+      document.getElementById("outAlvoFolga").textContent = alvoFolga20 === null ? "Exige p > 20%" : fmtBRL(alvoFolga20);
+      document.getElementById("outSubAlvoFolga").textContent =
+        alvoFolga20 === null
+          ? "recompra precisa ser maior que 20%"
+          : "folga de margem na 2ª compra";
 
       const fraseEquipe = document.getElementById("fraseEquipe");
       const pill = document.getElementById("pillKelly");
@@ -1205,17 +1232,17 @@ tr.highlight {
         pill.className = "pill";
         pill.textContent = "• Sem esforço extra";
         fraseEquipe.innerHTML =
-          `Seu preço no Tokto já vence ou atinge a meta sem desconto extra na 1ª venda. Qualquer 2ª venda que os atendentes fizerem já entra direto como <strong>lucro líquido adicional</strong>.`;
+          `Seu preço no Tokto já compete sem abrir mão de margem na 1ª venda. Qualquer 2ª compra no balcão já soma direto no resultado da loja.`;
       } else if (alvoFolga20 === null) {
         pill.className = "pill warn";
-        pill.textContent = "• Recompra baixa p/ 20% Kelly";
+        pill.textContent = "• Recompra baixa p/ zona confortável";
         fraseEquipe.innerHTML =
-          `"Gente, nessa promoção do Tokto, cada cliente que voltar ou levar um 2º item precisa gerar pelo menos <strong>${fmtBRL(alvoEmpate)} de lucro líquido</strong> para empatar. Para chegar em 20% de folga em Kelly, precisamos subir a recompra acima de <strong>20%</strong>."`;
+          `"Gente, essa oferta traz o cliente pra loja com um custo de <strong>${fmtBRL(esforcoE1)}</strong>. Não é obrigação empurrar venda — mas cada bom atendimento que gera 2ª compra ajuda a diluir esse custo (referência de empate em <strong>${fmtBRL(empateFinanceiro)}</strong>). Acima de <strong>20%</strong> de recompra, entramos na zona confortável."`;
       } else {
         pill.className = "pill";
-        pill.textContent = "• Meta definida p/ balcão";
+        pill.textContent = "• Termômetro de retorno";
         fraseEquipe.innerHTML =
-          `"Gente, nessa promoção do Tokto, com <strong>${convPct.toFixed(0)}%</strong> de recompra, precisamos buscar pelo menos <strong>${fmtBRL(alvoEmpate)} de lucro líquido</strong> na 2ª venda para empatar — e <strong>${fmtBRL(alvoFolga20)}</strong> para trabalhar com folga segura (20% Kelly)."`;
+          `"Gente, essa oferta traz o cliente pra loja com um custo de <strong>${fmtBRL(esforcoE1)}</strong> (recompra base de <strong>${convPct.toFixed(0)}%</strong>). Não é cobrança no balcão: quando a equipe acolhe bem e o cliente leva um 2º item, o CAC cai. Referência de diluição em Kelly: <strong>${fmtBRL(alvoKelly0)}</strong> (f* = 0) e zona confortável em <strong>${fmtBRL(alvoFolga20)}</strong> (20% Kelly), contra empate financeiro médio de <strong>${fmtBRL(empateFinanceiro)}</strong>."`;
       }
 
       const resumoInput = document.getElementById("leituraKellyResumo");
@@ -1227,8 +1254,8 @@ tr.highlight {
         barra.style.width = "0%";
         barra.style.background = "#cbd5e1";
         txtTeste.innerHTML = nome2oItem
-          ? `Você escolheu ${rotulo2oItem} — agora informe o <strong>lucro líquido (L₂)</strong> que ele deixa na sua loja.`
-          : "Digite o item ou serviço da 2ª venda e o lucro líquido dele na sua loja para conferir se bate a meta.";
+          ? `Você escolheu ${rotulo2oItem} — informe o <strong>lucro líquido (L₂)</strong> dele para ver como ajuda a diluir o CAC.`
+          : "Digite o item ou serviço da 2ª venda e o lucro líquido dele na sua loja para ver como isso dilui o CAC.";
       } else if (esforcoE1 <= 0.005) {
         resumoInput.value = "100% lucro adicional";
         barra.style.width = "100%";
@@ -1240,7 +1267,7 @@ tr.highlight {
         barra.style.width = "5%";
         barra.style.background = "#f59e0b";
         txtTeste.innerHTML =
-          `Sem lucro em ${rotulo2oItem}, o esforço de <strong>${fmtBRL(esforcoE1)}</strong> fica inteiro descoberto.`;
+          `Sem lucro em ${rotulo2oItem}, o custo de <strong>${fmtBRL(esforcoE1)}</strong> na 1ª venda não é diluído pela 2ª compra (saldo médio de <strong>${fmtSinalBRL(-esforcoE1)}</strong> por cliente).`;
       } else {
         const bBonus = lucroL2 / esforcoE1;
         const fKelly = (bBonus * pConv - qQueda) / bBonus;
@@ -1250,18 +1277,19 @@ tr.highlight {
         resumoInput.value = `${fPct.toFixed(1).replace(".", ",")}% (f* de Kelly)`;
         barra.style.width = `${Math.max(6, Math.min(100, (fPct + 20) * 1.4))}%`;
 
-        if (fKelly >= 0.20) {
+        if (saldoCliente >= 0) {
           barra.style.background = "#10b981";
           txtTeste.innerHTML =
-            `<strong>Bate a meta com folga:</strong> ${rotulo2oItem} (<strong>${fmtBRL(lucroL2)}</strong>) dá <strong>${fPct.toFixed(1).replace(".", ",")}%</strong> em Kelly (bônus ${bBonus.toFixed(2).replace(".", ",")}×) e sobra média de <strong>${fmtSinalBRL(saldoCliente)}</strong> por cliente.`;
-        } else if (fKelly >= 0) {
-          barra.style.background = "#3b82f6";
-          txtTeste.innerHTML =
-            `<strong>Empata / fôlego curto:</strong> ${rotulo2oItem} fecha no positivo (<strong>${fPct.toFixed(1).replace(".", ",")}%</strong> em Kelly), mas ainda abaixo dos 20% ideais. Sobra média: <strong>${fmtSinalBRL(saldoCliente)}</strong> por cliente.`;
+            `<strong>Saldo líquido médio por cliente: ${fmtSinalBRL(saldoCliente)}.</strong> ` +
+            `${rotulo2oItem} (<strong>${fmtBRL(lucroL2)}</strong>) tem f* = <strong>${fPct.toFixed(1).replace(".", ",")}%</strong> (razão b = ${bBonus.toFixed(2).replace(".", ",")}×). ` +
+            (fKelly >= 0.20
+              ? `Dilui bem o CAC e fica na zona confortável (f* ≥ 20%).`
+              : `Saldo positivo na média, embora f* ainda fique abaixo de 20%.`);
         } else {
           barra.style.background = "#f59e0b";
           txtTeste.innerHTML =
-            `<strong>Abaixo da meta:</strong> ${rotulo2oItem} fica em <strong>${fPct.toFixed(1).replace(".", ",")}%</strong> em Kelly (falta <strong>${fmtBRL(Math.abs(saldoCliente))}</strong> por cliente). Precisa de pelo menos <strong>${fmtBRL(alvoEmpate)}</strong> para empatar.`;
+            `<strong>Saldo médio por cliente ainda em ${fmtSinalBRL(saldoCliente)}.</strong> ` +
+            `${rotulo2oItem} tem f* = <strong>${fPct.toFixed(1).replace(".", ",")}%</strong>; para zerar o saldo médio na recompra atual, a referência é <strong>${fmtBRL(empateFinanceiro)}</strong> de lucro líquido na 2ª venda ou maior conversão da equipe.`;
         }
       }
 
@@ -1278,15 +1306,14 @@ tr.highlight {
 
       if (temTesteProduto && lucroL2 > 0) {
         const lucroLote = clientesSegundaVenda * lucroL2 - esforcoTotalLote;
-        document.getElementById("tituloResultadoLote").textContent = "Lucro líquido projetado do lote";
+        document.getElementById("tituloResultadoLote").textContent = "Resultado líquido projetado do lote";
         document.getElementById("outResultadoLote").textContent = fmtSinalBRL(lucroLote);
         document.getElementById("outSubResultadoLote").textContent =
-          lucroLote >= 0 ? "testando com o 2º item/serviço preenchido" : "exige maior lucro na 2ª venda ou mais recompra";
+          lucroLote >= 0 ? "testando com o 2º item/serviço preenchido" : "exige maior margem na 2ª venda ou mais recompra";
       } else {
         document.getElementById("tituloResultadoLote").textContent = "Retorno mínimo p/ empatar o lote";
         document.getElementById("outResultadoLote").textContent = fmtBRL(esforcoTotalLote);
-        document.getElementById("outSubResultadoLote").textContent =
-          "em lucro líquido somado nas 2ªs vendas";
+        document.getElementById("outSubResultadoLote").textContent = "em lucro líquido somado nas 2ªs vendas";
       }
 
       const faixas = [30, 45, 55, 65, 75];
@@ -1294,7 +1321,8 @@ tr.highlight {
       tbody.innerHTML = faixas
         .map((pct) => {
           const p = pct / 100;
-          const empate = calcAlvoL2Kelly(esforcoE1, p, 0);
+          const empate = calcEmpateFinanceiro(esforcoE1, p);
+          const diluicao = calcAlvoL2Kelly(esforcoE1, p, 0);
           const folga20 = calcAlvoL2Kelly(esforcoE1, p, 0.20);
           const folga50 = calcAlvoL2Kelly(esforcoE1, p, 0.50);
           const ehAtual = Math.abs(pct - convPct) < 2.5;
@@ -1302,6 +1330,7 @@ tr.highlight {
             <tr class="${ehAtual ? "highlight" : ""}">
               <td>${pct.toFixed(1).replace(".", ",")}%</td>
               <td>${fmtBRL(empate)}</td>
+              <td>${diluicao === null ? "—" : fmtBRL(diluicao)}</td>
               <td>${folga20 === null ? "—" : fmtBRL(folga20)}</td>
               <td>${folga50 === null ? "—" : fmtBRL(folga50)}</td>
             </tr>
